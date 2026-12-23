@@ -1,0 +1,9 @@
+{
+  "repository": "https://github.com/jvanakker/tvOSBrowser.git",
+  "revision": "9b90e0e6d0cecd381e739cdeec4ea7033cbba3c8",
+  "license": "No explicit upstream license detected; changes only, no relicensing or App Store distribution",
+  "project": "_Project/Browser.xcodeproj",
+  "scheme": "Browser",
+  "app_bundle": "Browser.app",
+  "bundle_id": "org.example.tvbrowser"
+}

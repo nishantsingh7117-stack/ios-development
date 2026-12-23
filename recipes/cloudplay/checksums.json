@@ -1,0 +1,8 @@
+{
+  "changes.patch": "84ccc7460da61580c0e8cd80de929c44db8045662e0e555b853466f45573661a",
+  "overlay/Apps/Stratix/Sources/Stratix/Shared/Components/ControllerConnectionControls.swift": "dfc356c4425b21d627cbc89acd55cee33c491b55aced09f41be81278f88ef1a1",
+  "overlay/Apps/Stratix/Stratix/Assets.xcassets/App Icon & Top Shelf Image.brandassets/App Icon.imagestack/Front.imagestacklayer/Content.imageset/Stratix_Logo_Artboard 1 copy.png": "ebb4d58ebdc0eb7d03485a8a21fbca0acf4d2929dfda72f44ff318a76f470eff",
+  "overlay/Apps/Stratix/Stratix/Assets.xcassets/App Icon & Top Shelf Image.brandassets/App Icon.imagestack/Front.imagestacklayer/Content.imageset/Stratix_Logo_Artboard 1 copy@2x.png": "27a98c2bd342531f612dd0c620fab7c4a57249388ab8548378d8ef877709abff",
+  "overlay/Apps/Stratix/Stratix/Assets.xcassets/App Icon & Top Shelf Image.brandassets/Top Shelf Image Wide.imageset/Stratix_Logo_Artboard 8.png": "7dabc4fa12339e01f2ab756d4d43edd166761db57d3c949caccef2c8562aea33",
+  "overlay/Apps/Stratix/Stratix/Assets.xcassets/App Icon & Top Shelf Image.brandassets/Top Shelf Image.imageset/Stratix_Logo_Artboard 8.png": "60e658790ea6446180bc30c6d55db0cdd2b9a59fd3dcde8fcfeccc531c0ad7e3"
+}

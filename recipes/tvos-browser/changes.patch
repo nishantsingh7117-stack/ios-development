@@ -1,0 +1,1468 @@
+--- a/_Project/Browser.xcodeproj/project.pbxproj
++++ b/_Project/Browser.xcodeproj/project.pbxproj
+@@ -17,8 +17,6 @@
+ 		3A2A7C2021E784760083CB13 /* resize-arrows.png in Resources */ = {isa = PBXBuildFile; fileRef = 3A2A7C1F21E784760083CB13 /* resize-arrows.png */; };
+ 		3A2A7C2221E790000083CB13 /* multi-tab.png in Resources */ = {isa = PBXBuildFile; fileRef = 3A2A7C2121E790000083CB13 /* multi-tab.png */; };
+ 		3A2A7C2421E790000083CB13 /* plus.png in Resources */ = {isa = PBXBuildFile; fileRef = 3A2A7C2321E790000083CB13 /* plus.png */; };
+-		9675E1FC20855F6500A4A84A /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9675E1FB20855F6500A4A84A /* Foundation.framework */; };
+-		9675E1FF20857AEF00A4A84A /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9675E1FE20857AEF00A4A84A /* UIKit.framework */; };
+ 		A1B49A482D67F2B3001D58A1 /* BrowserTabViewModel.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B49A472D67F2B3001D58A1 /* BrowserTabViewModel.m */; };
+ 		A1B49A4B2D67F2C3001D58A1 /* BrowserViewModel.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B49A4A2D67F2C3001D58A1 /* BrowserViewModel.m */; };
+ 		A1B49A4E2D680900001D58A1 /* BrowserNavigationService.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B49A4D2D680900001D58A1 /* BrowserNavigationService.m */; };
+@@ -41,12 +39,19 @@
+ 		A1B49A8F2D700020001D58A1 /* BrowserTabOverviewController.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B49A8E2D700020001D58A1 /* BrowserTabOverviewController.m */; };
+ 		A1B49A922D700030001D58A1 /* BrowserPageActionCoordinator.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B49A912D700030001D58A1 /* BrowserPageActionCoordinator.m */; };
+ 		A1B49A952D700040001D58A1 /* BrowserRemoteInputController.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B49A942D700040001D58A1 /* BrowserRemoteInputController.m */; };
++		A1B49AA02D700050001D58A1 /* BrowserContentBlocker.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B49AA12D700050001D58A1 /* BrowserContentBlocker.m */; };
++		A1B49AB02D700050001D58A1 /* BrowserHomePage.m in Sources */ = {isa = PBXBuildFile; fileRef = A1B49AB12D700050001D58A1 /* BrowserHomePage.m */; };
++		A1B49AA32D700050001D58A1 /* BrowserPageShield.js in Resources */ = {isa = PBXBuildFile; fileRef = A1B49AA42D700050001D58A1 /* BrowserPageShield.js */; };
++		A1B49AA52D700050001D58A1 /* BrowserOverlayRemoval.js in Resources */ = {isa = PBXBuildFile; fileRef = A1B49AA62D700050001D58A1 /* BrowserOverlayRemoval.js */; };
+ 		B002B8671BAE420500C744AF /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = B002B8661BAE420500C744AF /* main.m */; };
+ 		B002B86A1BAE420500C744AF /* AppDelegate.m in Sources */ = {isa = PBXBuildFile; fileRef = B002B8691BAE420500C744AF /* AppDelegate.m */; };
+ 		B002B86D1BAE420500C744AF /* ViewController.m in Sources */ = {isa = PBXBuildFile; fileRef = B002B86C1BAE420500C744AF /* ViewController.m */; };
+ 		B002B8701BAE420500C744AF /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = B002B86E1BAE420500C744AF /* Main.storyboard */; };
+ 		B002B8721BAE420500C744AF /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B002B8711BAE420500C744AF /* Assets.xcassets */; };
++		BB59735430CADC5600EBE54A /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9675E1FB20855F6500A4A84A /* Foundation.framework */; };
++		BB59735730CADC5800EBE54A /* UIKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9675E1FE20857AEF00A4A84A /* UIKit.framework */; };
+ /* End PBXBuildFile section */
++
+ 
+ /* Begin PBXFileReference section */
+ 		3A2A7C1121E7805D0083CB13 /* go-back-left-arrow.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "go-back-left-arrow.png"; sourceTree = "<group>"; };
+@@ -100,6 +105,12 @@
+ 		A1B49A912D700030001D58A1 /* BrowserPageActionCoordinator.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = BrowserPageActionCoordinator.m; sourceTree = "<group>"; };
+ 		A1B49A932D700040001D58A1 /* BrowserRemoteInputController.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = BrowserRemoteInputController.h; sourceTree = "<group>"; };
+ 		A1B49A942D700040001D58A1 /* BrowserRemoteInputController.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = BrowserRemoteInputController.m; sourceTree = "<group>"; };
++		A1B49AA12D700050001D58A1 /* BrowserContentBlocker.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = BrowserContentBlocker.m; sourceTree = "<group>"; };
++		A1B49AA22D700050001D58A1 /* BrowserContentBlocker.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = BrowserContentBlocker.h; sourceTree = "<group>"; };
++		A1B49AB12D700050001D58A1 /* BrowserHomePage.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = BrowserHomePage.m; sourceTree = "<group>"; };
++		A1B49AB22D700050001D58A1 /* BrowserHomePage.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = BrowserHomePage.h; sourceTree = "<group>"; };
++		A1B49AA42D700050001D58A1 /* BrowserPageShield.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = BrowserPageShield.js; sourceTree = "<group>"; };
++		A1B49AA62D700050001D58A1 /* BrowserOverlayRemoval.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = BrowserOverlayRemoval.js; sourceTree = "<group>"; };
+ 		B002B8621BAE420500C744AF /* Browser.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Browser.app; sourceTree = BUILT_PRODUCTS_DIR; };
+ 		B002B8661BAE420500C744AF /* main.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = main.m; sourceTree = "<group>"; };
+ 		B002B8681BAE420500C744AF /* AppDelegate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = AppDelegate.h; sourceTree = "<group>"; };
+@@ -117,8 +128,8 @@
+ 			isa = PBXFrameworksBuildPhase;
+ 			buildActionMask = 2147483647;
+ 			files = (
+-				9675E1FF20857AEF00A4A84A /* UIKit.framework in Frameworks */,
+-				9675E1FC20855F6500A4A84A /* Foundation.framework in Frameworks */,
++				BB59735430CADC5600EBE54A /* Foundation.framework in Frameworks */,
++				BB59735730CADC5800EBE54A /* UIKit.framework in Frameworks */,
+ 			);
+ 			runOnlyForDeploymentPostprocessing = 0;
+ 		};
+@@ -241,6 +252,12 @@
+ 				A1B49A5A2D684000001D58A1 /* BrowserTopBarView.m */,
+ 				A1B49A642D6A3900001D58A1 /* BrowserWebView.h */,
+ 				A1B49A622D6A3800001D58A1 /* BrowserWebView.m */,
++				A1B49AA22D700050001D58A1 /* BrowserContentBlocker.h */,
++				A1B49AA12D700050001D58A1 /* BrowserContentBlocker.m */,
++				A1B49AB22D700050001D58A1 /* BrowserHomePage.h */,
++				A1B49AB12D700050001D58A1 /* BrowserHomePage.m */,
++				A1B49AA42D700050001D58A1 /* BrowserPageShield.js */,
++				A1B49AA62D700050001D58A1 /* BrowserOverlayRemoval.js */,
+ 			);
+ 			name = Views;
+ 			sourceTree = "<group>";
+@@ -341,7 +358,7 @@
+ 			isa = PBXProject;
+ 			attributes = {
+ 				BuildIndependentTargetsInParallel = YES;
+-				LastUpgradeCheck = 2620;
++				LastUpgradeCheck = 2720;
+ 				ORGANIZATIONNAME = "High Caffeine Content";
+ 				TargetAttributes = {
+ 					B002B8611BAE420500C744AF = {
+@@ -377,6 +394,8 @@
+ 				3A2A7C2221E790000083CB13 /* multi-tab.png in Resources */,
+ 				3A2A7C2421E790000083CB13 /* plus.png in Resources */,
+ 				B002B8721BAE420500C744AF /* Assets.xcassets in Resources */,
++				A1B49AA32D700050001D58A1 /* BrowserPageShield.js in Resources */,
++				A1B49AA52D700050001D58A1 /* BrowserOverlayRemoval.js in Resources */,
+ 				B002B8701BAE420500C744AF /* Main.storyboard in Resources */,
+ 				3A2A7C1821E7805D0083CB13 /* right-arrow-forward.png in Resources */,
+ 				3A2A7C1E21E7842F0083CB13 /* menu-2.png in Resources */,
+@@ -428,6 +447,8 @@
+ 				A1B49A662D6A7500001D58A1 /* AVPlayerViewController+BrowserFullscreenBlock.m in Sources */,
+ 				A1B49A682D6AD500001D58A1 /* UIApplication+BrowserSelectPressForwarding.m in Sources */,
+ 				A1B49A632D6A3800001D58A1 /* BrowserWebView.m in Sources */,
++				A1B49AA02D700050001D58A1 /* BrowserContentBlocker.m in Sources */,
++				A1B49AB02D700050001D58A1 /* BrowserHomePage.m in Sources */,
+ 				A1B49A612D6A1000001D58A1 /* BrowserWKWebViewProofOfConceptViewController.m in Sources */,
+ 				A1B49A5F2D69F900001D58A1 /* WebAVPlayerViewController+FullscreenSubviewHack.m in Sources */,
+ 				A1B49A5D2D69F100001D58A1 /* WebCoreNSURLSessionTaskTransactionMetrics+AddPrivacyStance.m in Sources */,
+@@ -572,18 +593,27 @@
+ 				CURRENT_PROJECT_VERSION = 3000;
+ 				DEVELOPMENT_TEAM = "";
+ 				EMBED_ASSET_PACKS_IN_PRODUCT_BUNDLE = YES;
++				ENABLE_APP_SANDBOX = YES;
++				ENABLE_HARDENED_RUNTIME = YES;
+ 				ENABLE_ON_DEMAND_RESOURCES = NO;
++				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
+ 				FRAMEWORK_SEARCH_PATHS = "";
+ 				INFOPLIST_FILE = Browser/Info.plist;
++				INFOPLIST_KEY_CFBundleDisplayName = Browser;
++				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
+ 				LD_RUNPATH_SEARCH_PATHS = (
+ 					"$(inherited)",
+ 					"@executable_path/Frameworks",
+ 				);
+-				MARKETING_VERSION = 2.0.0;
++				MARKETING_VERSION = 2.2.0;
+ 				PRODUCT_BUNDLE_IDENTIFIER = org.example.tvbrowser;
+ 				PRODUCT_NAME = "$(TARGET_NAME)";
++				REGISTER_APP_GROUPS = YES;
+ 				SCAN_ALL_SOURCE_FILES_FOR_INCLUDES = NO;
+-				TVOS_DEPLOYMENT_TARGET = 15.6;
++				SUPPORTED_PLATFORMS = "appletvos appletvsimulator";
++				SUPPORTS_MACCATALYST = NO;
++				TARGETED_DEVICE_FAMILY = 3;
++				TVOS_DEPLOYMENT_TARGET = 17.6;
+ 			};
+ 			name = Debug;
+ 		};
+@@ -597,18 +627,27 @@
+ 				CURRENT_PROJECT_VERSION = 3000;
+ 				DEVELOPMENT_TEAM = "";
+ 				EMBED_ASSET_PACKS_IN_PRODUCT_BUNDLE = YES;
++				ENABLE_APP_SANDBOX = YES;
++				ENABLE_HARDENED_RUNTIME = YES;
+ 				ENABLE_ON_DEMAND_RESOURCES = NO;
++				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
+ 				FRAMEWORK_SEARCH_PATHS = "";
+ 				INFOPLIST_FILE = Browser/Info.plist;
++				INFOPLIST_KEY_CFBundleDisplayName = Browser;
++				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.developer-tools";
+ 				LD_RUNPATH_SEARCH_PATHS = (
+ 					"$(inherited)",
+ 					"@executable_path/Frameworks",
+ 				);
+-				MARKETING_VERSION = 2.0.0;
++				MARKETING_VERSION = 2.2.0;
+ 				PRODUCT_BUNDLE_IDENTIFIER = org.example.tvbrowser;
+ 				PRODUCT_NAME = "$(TARGET_NAME)";
++				REGISTER_APP_GROUPS = YES;
+ 				SCAN_ALL_SOURCE_FILES_FOR_INCLUDES = NO;
+-				TVOS_DEPLOYMENT_TARGET = 15.6;
++				SUPPORTED_PLATFORMS = "appletvos appletvsimulator";
++				SUPPORTS_MACCATALYST = NO;
++				TARGETED_DEVICE_FAMILY = 3;
++				TVOS_DEPLOYMENT_TARGET = 17.6;
+ 			};
+ 			name = Release;
+ 		};
+--- a/_Project/Browser/AppDelegate.h
++++ b/_Project/Browser/AppDelegate.h
+@@ -8,7 +8,7 @@
+ 
+ #import <UIKit/UIKit.h>
+ 
+-@interface AppDelegate : UIResponder <UIApplicationDelegate>
++@interface AppDelegate : UIResponder <UIApplicationDelegate, UIWindowSceneDelegate>
+ 
+ @property (strong, nonatomic) UIWindow *window;
+ 
+--- a/_Project/Browser/AppDelegate.m
++++ b/_Project/Browser/AppDelegate.m
+@@ -79,4 +79,29 @@
+     [self saveCookiesToDefaults];
+ }
+ 
++#pragma mark - UIWindowSceneDelegate
++
++// tvOS 26 and later require the UIScene life cycle, so the UIApplicationDelegate
++// callbacks above no longer fire. The scene equivalents keep cookie persistence working.
++
++- (void)sceneWillResignActive:(UIScene *)scene {
++    [self saveCookiesToDefaults];
++}
++
++- (void)sceneDidEnterBackground:(UIScene *)scene {
++    [self saveCookiesToDefaults];
++}
++
++- (void)sceneWillEnterForeground:(UIScene *)scene {
++    [self restoreCookiesFromDefaults];
++}
++
++- (void)sceneDidBecomeActive:(UIScene *)scene {
++    [self restoreCookiesFromDefaults];
++}
++
++- (void)sceneDidDisconnect:(UIScene *)scene {
++    [self saveCookiesToDefaults];
++}
++
+ @end
+--- a/_Project/Browser/BrowserMenuCoordinator.m
++++ b/_Project/Browser/BrowserMenuCoordinator.m
+@@ -1,4 +1,6 @@
+ #import "BrowserMenuCoordinator.h"
++
++#import "BrowserContentBlocker.h"
+ #import "BrowserPreferencesStore.h"
+ #import "BrowserWebView.h"
+ 
+@@ -967,6 +969,28 @@
+     }];
+ }
+ 
++- (BrowserAdvancedMenuItem *)privacyProtectionMenuItem {
++    return [self advancedMenuItemWithTitle:@"Ad & Pop-up Protection"
++                                     style:UIAlertActionStyleDefault
++                                   handler:^{
++        NSString *message;
++        switch (self.host.browserWebView.adBlockingState) {
++            case BrowserAdBlockingStateActive:
++                message = [NSString stringWithFormat:@"Protection is on in every tab. The browser blocks automatic pop-ups, %lu ad and pop-under networks, and ad overlays. Site lock stops pages from sending you to other websites, so fake close buttons and ad redirects go nowhere. Your bookmarks, search results, and sign-in pages are always allowed. To open a blocked page, single-tap Play/Pause and choose Open Blocked Page.", (unsigned long)BrowserContentBlocker.blockedDomainCount];
++                break;
++            case BrowserAdBlockingStatePreparing:
++                message = @"Pop-up protection is on. The browser is loading the built-in ad rules.";
++                break;
++            case BrowserAdBlockingStateUnavailable:
++                message = @"Automatic pop-ups and ad overlays are still blocked, but WebKit could not load the native ad rules. Restart the browser to try again.";
++                break;
++        }
++        UIAlertController *alertController = [self browserAlertControllerWithTitle:@"Ad & Pop-up Protection" message:message];
++        [alertController addAction:[self browserActionWithTitle:@"Done" style:UIAlertActionStyleCancel handler:nil]];
++        [self.host browserPresentViewController:alertController];
++    }];
++}
++
+ - (BrowserAdvancedMenuItem *)userAgentModeMenuItem {
+     BOOL mobileModeEnabled = self.preferencesStore.mobileModeEnabled;
+     NSString *title = mobileModeEnabled ? @"Switch To Desktop User Agent" : @"Switch To Mobile User Agent";
+@@ -1067,6 +1091,10 @@
+             increaseFontSizeItem,
+             decreaseFontSizeItem,
+             resetFontSizeItem,
++        ]],
++        [BrowserAdvancedMenuSection sectionWithTitle:@"Privacy"
++                                               items:@[
++            [self privacyProtectionMenuItem],
+         ]],
+         [BrowserAdvancedMenuSection sectionWithTitle:@"Video Playback"
+                                                items:@[
+--- a/_Project/Browser/BrowserNavigationService.h
++++ b/_Project/Browser/BrowserNavigationService.h
+@@ -8,8 +8,7 @@
+ - (instancetype)initWithPreferencesStore:(BrowserPreferencesStore *)preferencesStore;
+ - (NSURLRequest *)homePageRequest;
+ - (NSURLRequest *)requestForURLString:(NSString *)URLString;
+-- (NSURLRequest *)requestForEnteredAddressString:(NSString *)addressString;
+-- (NSURLRequest *)googleSearchRequestForQuery:(NSString *)query;
++- (NSURLRequest *)requestForAddressBarInput:(NSString *)input;
+ - (NSURLRequest *)googleSearchRequestForFailedRequestURLString:(NSString *)requestURLString;
+ - (void)updateTab:(BrowserTabViewModel *)tab
+     withPageTitle:(NSString *)pageTitle
+--- a/_Project/Browser/BrowserNavigationService.m
++++ b/_Project/Browser/BrowserNavigationService.m
+@@ -1,5 +1,6 @@
+ #import "BrowserNavigationService.h"
+ 
++#import "BrowserHomePage.h"
+ #import "BrowserPreferencesStore.h"
+ #import "BrowserTabViewModel.h"
+ 
+@@ -30,30 +31,51 @@
+ - (NSURLRequest *)homePageRequest {
+     NSString *homePageURLString = self.preferencesStore.homePageURLString;
+     if (homePageURLString.length == 0) {
+-        homePageURLString = @"http://www.google.com";
++        homePageURLString = BrowserHomePageURLString;
+     }
+     return [self requestForURLString:homePageURLString];
+ }
+ 
+-- (NSURLRequest *)requestForEnteredAddressString:(NSString *)addressString {
+-    NSString *trimmedAddress = [self trimmedString:addressString];
+-    if (trimmedAddress.length == 0) {
++- (NSURLRequest *)requestForAddressBarInput:(NSString *)input {
++    NSString *text = [self trimmedString:input];
++    if (text.length == 0) {
+         return nil;
+     }
+-    
+-    if (![trimmedAddress hasPrefix:@"http://"] && ![trimmedAddress hasPrefix:@"https://"]) {
+-        trimmedAddress = [@"http://" stringByAppendingString:trimmedAddress];
++
++    NSURLComponents *entered = [NSURLComponents componentsWithString:text];
++    NSString *scheme = entered.scheme.lowercaseString;
++    if ([scheme isEqualToString:@"http"] || [scheme isEqualToString:@"https"]) {
++        return entered.host.length > 0 ? [self requestForURLString:text] : nil;
+     }
+-    return [self requestForURLString:trimmedAddress];
++    if (scheme.length > 0 && [text hasPrefix:[entered.scheme stringByAppendingString:@"://"]]) {
++        return nil;
++    }
++
++    if ([text rangeOfCharacterFromSet:NSCharacterSet.whitespaceAndNewlineCharacterSet].location == NSNotFound) {
++        NSString *address = [@"http://" stringByAppendingString:text];
++        NSURLComponents *candidate = [NSURLComponents componentsWithString:address];
++        NSString *host = candidate.host.lowercaseString;
++        if (host.length > 0 && ![host hasPrefix:@"."] && candidate.user == nil && candidate.password == nil &&
++            ([host containsString:@"."] || [host isEqualToString:@"localhost"] || [host hasPrefix:@"["] || candidate.port != nil)) {
++            return [self requestForURLString:address];
++        }
++    }
++    return [self googleSearchRequestForQuery:text];
+ }
+ 
+ - (NSURLRequest *)googleSearchRequestForQuery:(NSString *)query {
+-    NSString *sanitizedQuery = [self sanitizedSearchQuery:query];
+-    if (sanitizedQuery.length == 0) {
++    NSString *trimmedQuery = [self trimmedString:query];
++    if (trimmedQuery.length == 0) {
+         return nil;
+     }
+-    
+-    NSString *searchURLString = [NSString stringWithFormat:@"https://www.google.com/search?q=%@", sanitizedQuery];
++
++    NSMutableCharacterSet *queryValueCharacters = [NSCharacterSet.URLQueryAllowedCharacterSet mutableCopy];
++    [queryValueCharacters removeCharactersInString:@"&=+%"];
++    NSString *encodedQuery = [trimmedQuery stringByAddingPercentEncodingWithAllowedCharacters:queryValueCharacters];
++    if (encodedQuery == nil) {
++        return nil;
++    }
++    NSString *searchURLString = [@"https://www.google.com/search?q=" stringByAppendingString:encodedQuery];
+     return [self requestForURLString:searchURLString];
+ }
+ 
+@@ -90,7 +112,9 @@
+ 
+ - (BOOL)shouldIgnoreLoadError:(NSError *)error {
+     NSInteger errorCode = error.code;
+-    return errorCode == 999 || errorCode == 204;
++    // WebKitErrorDomain 102 and 104: navigation cancelled by policy or blocked by the content blocker.
++    BOOL blockedByBrowser = [error.domain isEqualToString:@"WebKitErrorDomain"] && (errorCode == 102 || errorCode == 104);
++    return errorCode == 999 || errorCode == 204 || blockedByBrowser;
+ }
+ 
+ - (NSURLRequest *)requestForURLString:(NSString *)URLString {
+@@ -114,23 +138,8 @@
+     return [string stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+ }
+ 
+-- (NSString *)sanitizedSearchQuery:(NSString *)query {
+-    NSString *trimmedQuery = [self trimmedString:query];
+-    if (trimmedQuery.length == 0) {
+-        return @"";
+-    }
+-    
+-    NSString *searchQuery = [trimmedQuery stringByReplacingOccurrencesOfString:@" " withString:@"+"];
+-    searchQuery = [searchQuery stringByReplacingOccurrencesOfString:@"." withString:@"+"];
+-    while ([searchQuery containsString:@"++"]) {
+-        searchQuery = [searchQuery stringByReplacingOccurrencesOfString:@"++" withString:@"+"];
+-    }
+-    
+-    return [searchQuery stringByAddingPercentEncodingWithAllowedCharacters:[NSCharacterSet URLQueryAllowedCharacterSet]];
+-}
+-
+ - (void)persistHistoryItemWithURLString:(NSString *)URLString title:(NSString *)title {
+-    if (URLString.length == 0) {
++    if (URLString.length == 0 || [URLString hasPrefix:@"browser:"]) {
+         return;
+     }
+     
+--- a/_Project/Browser/BrowserPageActionCoordinator.m
++++ b/_Project/Browser/BrowserPageActionCoordinator.m
+@@ -42,8 +42,7 @@
+     return [self.domInteractionService evaluateHoverStateJavaScriptAtPoint:point webView:webView];
+ }
+ 
+-- (BOOL)handleTargetBlankLinkAtDOMPoint:(CGPoint)point webView:(BrowserWebView *)webView {
+-    NSDictionary *linkInfo = [self.domInteractionService linkInfoAtDOMPoint:point webView:webView];
++- (BOOL)handleTargetBlankLink:(NSDictionary *)linkInfo {
+     NSString *href = [linkInfo[@"href"] isKindOfClass:[NSString class]] ? linkInfo[@"href"] : @"";
+     NSString *target = [linkInfo[@"target"] isKindOfClass:[NSString class]] ? linkInfo[@"target"] : @"";
+ 
+@@ -164,10 +163,14 @@
+ }
+ 
+ - (BOOL)handlePageSelectionAtDOMPoint:(CGPoint)point webView:(BrowserWebView *)webView {
++    NSDictionary *linkInfo = [self.domInteractionService linkInfoAtDOMPoint:point webView:webView];
++    NSString *href = [linkInfo[@"href"] isKindOfClass:[NSString class]] ? linkInfo[@"href"] : @"";
++    [webView noteUserClickWithLinkURL:href.length > 0 ? [NSURL URLWithString:href] : nil];
++
+     if ([self.videoPlaybackCoordinator handleSelectPressForVideoAtCursor]) {
+         return YES;
+     }
+-    if ([self handleTargetBlankLinkAtDOMPoint:point webView:webView]) {
++    if ([self handleTargetBlankLink:linkInfo]) {
+         return YES;
+     }
+ 
+--- a/_Project/Browser/BrowserSessionStore.h
++++ b/_Project/Browser/BrowserSessionStore.h
+@@ -5,8 +5,8 @@
+ 
+ @interface BrowserSessionStore : NSObject
+ 
+-- (BOOL)restoreSessionIntoViewModel:(BrowserViewModel *)viewModel;
+-- (void)saveSessionForViewModel:(BrowserViewModel *)viewModel;
++- (BOOL)restoreSessionIntoViewModel:(BrowserViewModel *_Nullable)viewModel;
++- (void)saveSessionForViewModel:(BrowserViewModel *_Nullable)viewModel;
+ - (nullable NSURLRequest *)consumeSavedURLToReopenRequestWithNavigationService:(BrowserNavigationService *)navigationService;
+ 
+ @end
+--- a/_Project/Browser/BrowserTabCoordinator.m
++++ b/_Project/Browser/BrowserTabCoordinator.m
+@@ -219,13 +219,13 @@
+ - (void)refreshActiveTabUI {
+     BrowserTabViewModel *tab = self.activeTab;
+     if (tab == nil) {
+-        self.topMenuView.URLLabel.text = @"";
++        [self.topMenuView setDisplayedURLString:nil];
+         return;
+     }
+ 
+     NSURLRequest *request = self.activeWebView.request;
+     NSString *currentURL = tab.URLString.length > 0 ? tab.URLString : request.URL.absoluteString;
+-    self.topMenuView.URLLabel.text = currentURL.length > 0 ? currentURL : @"New Tab";
++    [self.topMenuView setDisplayedURLString:currentURL];
+ 
+     if (request != nil) {
+         [self.host browserTabCoordinatorUpdateTextFontSize];
+--- a/_Project/Browser/BrowserTabOverviewController.m
++++ b/_Project/Browser/BrowserTabOverviewController.m
+@@ -79,6 +79,7 @@
+ @property (nonatomic) UIImageView *addIconView;
+ @property (nonatomic) UILabel *titleLabel;
+ @property (nonatomic) UILabel *urlLabel;
++@property (nonatomic) UILabel *currentTabLabel;
+ @property (nonatomic) UILabel *hintLabel;
+ @property (nonatomic) BOOL addCard;
+ @property (nonatomic) BOOL activeTab;
+@@ -129,6 +130,12 @@
+         _urlLabel.lineBreakMode = NSLineBreakByTruncatingMiddle;
+         _urlLabel.numberOfLines = 2;
+         [_cardBackgroundView addSubview:_urlLabel];
++
++        _currentTabLabel = [[UILabel alloc] initWithFrame:CGRectMake(30.0, kTabCardHeight - 44.0, 220.0, 24.0)];
++        _currentTabLabel.text = @"Current Tab";
++        _currentTabLabel.textColor = [UIColor colorWithRed:0.65 green:0.80 blue:1.0 alpha:1.0];
++        _currentTabLabel.font = [UIFont preferredFontForTextStyle:UIFontTextStyleCaption1];
++        [_cardBackgroundView addSubview:_currentTabLabel];
+ 
+         _hintLabel = [[UILabel alloc] initWithFrame:CGRectMake(30.0, kTabCardHeight - 44.0, kTabCardWidth - 60.0, 24.0)];
+         _hintLabel.textColor = [UIColor colorWithWhite:1.0 alpha:0.58];
+@@ -188,6 +195,7 @@
+     self.layer.shadowOpacity = (focused || self.activeTab) ? 0.78 : 0.0;
+     self.layer.shadowRadius = focused ? 18.0 : 12.0;
+     self.transform = focused ? CGAffineTransformMakeScale(1.06, 1.06) : CGAffineTransformIdentity;
++    self.currentTabLabel.hidden = !self.activeTab;
+     self.hintLabel.hidden = self.addCard || !focused;
+ }
+ 
+--- a/_Project/Browser/BrowserTopBarView.h
++++ b/_Project/Browser/BrowserTopBarView.h
+@@ -31,11 +31,11 @@
+ @property (nonatomic, readonly) UIImageView *tabsImageView;
+ @property (nonatomic, readonly) UIImageView *fullscreenImageView;
+ @property (nonatomic, readonly) UIImageView *menuImageView;
+-@property (nonatomic, readonly) UILabel *URLLabel;
+ @property (nonatomic, readonly) UIActivityIndicatorView *loadingSpinner;
+ @property (nonatomic, readonly, getter=isFocusModeActive) BOOL focusModeActive;
+ 
+ - (CGRect)interactiveFrameForView:(UIView *)view;
++- (void)setDisplayedURLString:(nullable NSString *)URLString;
+ - (void)setFocusModeActive:(BOOL)focusModeActive;
+ - (nullable UIView *)preferredFocusItem;
+ 
+--- a/_Project/Browser/BrowserTopBarView.m
++++ b/_Project/Browser/BrowserTopBarView.m
+@@ -16,6 +16,7 @@
+ static CGFloat const kTopBarSpinnerSpacing = 22.0;
+ static CGFloat const kTopBarFocusHighlightInset = 10.0;
+ static CGFloat const kTopBarUniformFocusHeight = 72.0;
++static NSString * const kAddressBarPrompt = @"Search or enter URL";
+ 
+ @interface BrowserTopBarFocusButton : UIButton
+ 
+@@ -46,6 +47,8 @@
+ @property (nonatomic) UIImageView *tabsImageView;
+ @property (nonatomic) UIImageView *fullscreenImageView;
+ @property (nonatomic) UIImageView *menuImageView;
++@property (nonatomic) UIView *addressFieldView;
++@property (nonatomic) UIImageView *addressIconView;
+ @property (nonatomic) UILabel *URLLabel;
+ @property (nonatomic) UIActivityIndicatorView *loadingSpinner;
+ @property (nonatomic) UIView *focusGlowView;
+@@ -135,14 +138,25 @@
+     _fullscreenImageView = [self newIconViewNamed:@"resize-arrows"];
+     _menuImageView = [self newIconViewNamed:@"menu-2"];
+ 
++    _addressFieldView = [[UIView alloc] initWithFrame:CGRectZero];
++    _addressFieldView.backgroundColor = [UIColor colorWithWhite:0.0 alpha:0.55];
++    _addressFieldView.layer.borderColor = [UIColor colorWithWhite:1.0 alpha:0.22].CGColor;
++    _addressFieldView.layer.borderWidth = 1.0;
++    _addressFieldView.userInteractionEnabled = NO;
++    [self.chromeEffectView.contentView addSubview:_addressFieldView];
++
++    _addressIconView = [[UIImageView alloc] initWithImage:[UIImage systemImageNamed:@"magnifyingglass"]];
++    _addressIconView.tintColor = [UIColor colorWithWhite:1.0 alpha:0.82];
++    _addressIconView.contentMode = UIViewContentModeScaleAspectFit;
++    [_addressFieldView addSubview:_addressIconView];
++
+     _URLLabel = [[UILabel alloc] initWithFrame:CGRectZero];
+-    _URLLabel.text = @"tvOS Browser";
+-    _URLLabel.textAlignment = NSTextAlignmentCenter;
+-    _URLLabel.textColor = [UIColor colorWithWhite:1.0 alpha:0.72];
++    _URLLabel.textAlignment = NSTextAlignmentNatural;
+     _URLLabel.font = [UIFont preferredFontForTextStyle:UIFontTextStyleHeadline];
+     _URLLabel.adjustsFontSizeToFitWidth = NO;
+-    _URLLabel.lineBreakMode = NSLineBreakByTruncatingTail;
+-    [self.chromeEffectView.contentView addSubview:_URLLabel];
++    _URLLabel.lineBreakMode = NSLineBreakByTruncatingMiddle;
++    _URLLabel.isAccessibilityElement = NO;
++    [_addressFieldView addSubview:_URLLabel];
+ 
+     _loadingSpinner = [[UIActivityIndicatorView alloc] initWithActivityIndicatorStyle:UIActivityIndicatorViewStyleMedium];
+     _loadingSpinner.color = [UIColor colorWithWhite:1.0 alpha:0.92];
+@@ -168,7 +182,8 @@
+     _forwardFocusButton = [self newFocusButtonForAction:BrowserTopBarActionForward accessibilityLabel:@"Forward"];
+     _homeFocusButton = [self newFocusButtonForAction:BrowserTopBarActionHome accessibilityLabel:@"Home"];
+     _tabsFocusButton = [self newFocusButtonForAction:BrowserTopBarActionTabs accessibilityLabel:@"Tabs"];
+-    _URLFocusButton = [self newFocusButtonForAction:BrowserTopBarActionURL accessibilityLabel:@"Enter URL or Search"];
++    _URLFocusButton = [self newFocusButtonForAction:BrowserTopBarActionURL accessibilityLabel:kAddressBarPrompt];
++    [self setDisplayedURLString:nil];
+     _fullscreenFocusButton = [self newFocusButtonForAction:BrowserTopBarActionFullscreen accessibilityLabel:@"Top Navigation Visibility"];
+     _menuFocusButton = [self newFocusButtonForAction:BrowserTopBarActionMenu accessibilityLabel:@"Menu"];
+     _focusButtons = @[
+@@ -239,6 +254,13 @@
+     self.chromeContainerView.layer.borderWidth = 1.0;
+ }
+ 
++- (void)setDisplayedURLString:(NSString *)URLString {
++    BOOL hasURL = URLString.length > 0 && ![URLString hasPrefix:@"browser:"];
++    self.URLLabel.text = hasURL ? URLString : kAddressBarPrompt;
++    self.URLLabel.textColor = [UIColor colorWithWhite:1.0 alpha:hasURL ? 1.0 : 0.82];
++    self.URLFocusButton.accessibilityValue = hasURL ? URLString : nil;
++}
++
+ - (void)layoutSubviews {
+     [super layoutSubviews];
+ 
+@@ -284,20 +306,20 @@
+                                            spinnerSide,
+                                            spinnerSide);
+ 
+-    CGFloat labelOriginX = CGRectGetMaxX(self.tabsImageView.frame) + kTopBarLabelSpacing;
+-    CGFloat labelTrailingX = CGRectGetMinX(self.loadingSpinner.frame) - kTopBarLabelSpacing;
+-    CGFloat labelWidth = MAX(200.0, labelTrailingX - labelOriginX);
+-    self.URLLabel.frame = CGRectMake(labelOriginX,
+-                                     0.0,
+-                                     labelWidth,
+-                                     CGRectGetHeight(chromeFrame));
++    CGFloat addressX = CGRectGetMaxX(self.tabsImageView.frame) + kTopBarLabelSpacing;
++    CGFloat addressWidth = CGRectGetMinX(self.loadingSpinner.frame) - kTopBarLabelSpacing - addressX;
++    CGFloat addressHeight = 64.0;
++    self.addressFieldView.frame = CGRectMake(addressX, (kTopBarHeight - addressHeight) / 2.0, addressWidth, addressHeight);
++    self.addressFieldView.layer.cornerRadius = addressHeight / 2.0;
++    self.addressIconView.frame = CGRectMake(20.0, 18.0, 28.0, 28.0);
++    self.URLLabel.frame = CGRectMake(62.0, 0.0, addressWidth - 82.0, addressHeight);
+ 
+     self.backFocusButton.frame = [self focusFrameForIconView:self.backImageView];
+     self.refreshFocusButton.frame = [self focusFrameForIconView:self.refreshImageView];
+     self.forwardFocusButton.frame = [self focusFrameForIconView:self.forwardImageView];
+     self.homeFocusButton.frame = [self focusFrameForIconView:self.homeImageView];
+     self.tabsFocusButton.frame = [self focusFrameForIconView:self.tabsImageView];
+-    self.URLFocusButton.frame = [self focusFrameForLabel:self.URLLabel];
++    self.URLFocusButton.frame = [self uniformFocusFrameForRect:self.addressFieldView.frame horizontalInset:0.0];
+     self.fullscreenFocusButton.frame = [self focusFrameForIconView:self.fullscreenImageView];
+     self.menuFocusButton.frame = [self focusFrameForMenuIconView:self.menuImageView];
+ 
+@@ -332,11 +354,6 @@
+     return [self focusFrameForIconView:view];
+ }
+ 
+-- (CGRect)focusFrameForLabel:(UIView *)view {
+-    CGRect frame = view.frame;
+-    return [self uniformFocusFrameForRect:frame horizontalInset:16.0];
+-}
+-
+ - (CGRect)highlightFrameForButton:(BrowserTopBarFocusButton *)button {
+     CGRect frame = button.frame;
+     frame = CGRectInset(frame, kTopBarFocusHighlightInset, 0.0);
+@@ -357,6 +374,8 @@
+ }
+ 
+ - (void)resetFocusVisualState {
++    self.addressFieldView.layer.borderColor = [UIColor colorWithWhite:1.0 alpha:0.22].CGColor;
++    self.addressFieldView.layer.borderWidth = 1.0;
+     [self.focusGlowView.layer removeAllAnimations];
+     [self.focusHighlightView.layer removeAllAnimations];
+     self.focusGlowView.hidden = YES;
+@@ -436,6 +455,11 @@
+     }
+ 
+     [coordinator addCoordinatedAnimations:^{
++        BOOL addressFocused = self.focusModeActive && nextFocusedButton == self.URLFocusButton;
++        self.addressFieldView.layer.borderColor = addressFocused
++            ? [UIColor colorWithRed:0.50 green:0.72 blue:1.0 alpha:1.0].CGColor
++            : [UIColor colorWithWhite:1.0 alpha:0.22].CGColor;
++        self.addressFieldView.layer.borderWidth = addressFocused ? 3.0 : 1.0;
+         if (!self.focusModeActive || nextFocusedButton == nil) {
+             self.focusGlowView.alpha = 0.0;
+             self.focusGlowView.layer.shadowOpacity = 0.0;
+--- a/_Project/Browser/BrowserWebView.h
++++ b/_Project/Browser/BrowserWebView.h
+@@ -1,12 +1,20 @@
+ #import <UIKit/UIKit.h>
+ 
+ NS_ASSUME_NONNULL_BEGIN
++
++typedef NS_ENUM(NSUInteger, BrowserAdBlockingState) {
++    BrowserAdBlockingStateUnavailable,
++    BrowserAdBlockingStatePreparing,
++    BrowserAdBlockingStateActive,
++};
+ 
+ @protocol BrowserWebViewDelegate <NSObject>
+ 
+ @optional
+ - (BOOL)webView:(id _Nonnull)webView shouldStartLoadWithRequest:(NSURLRequest * _Nullable)request navigationType:(NSInteger)navigationType;
+ - (BOOL)webView:(id _Nonnull)webView shouldCreateNewTabWithRequest:(NSURLRequest * _Nullable)request navigationType:(NSInteger)navigationType;
++- (void)webView:(id _Nonnull)webView didBlockRedirectToRequest:(NSURLRequest * _Nonnull)request;
++- (void)webView:(id _Nonnull)webView didRequestBrowserAction:(NSString * _Nonnull)action;
+ - (void)webViewDidStartLoad:(id _Nonnull)webView;
+ - (void)webViewDidFinishLoad:(id _Nonnull)webView;
+ - (void)webView:(id _Nonnull)webView didFailLoadWithError:(NSError * _Nonnull)error;
+@@ -22,6 +30,8 @@
+ @property (nonatomic, readonly, getter=canGoBack) BOOL canGoBack;
+ @property (nonatomic, readonly, getter=canGoForward) BOOL canGoForward;
+ @property (nonatomic, readonly, getter=isLoading) BOOL loading;
++@property (nonatomic, readonly) BrowserAdBlockingState adBlockingState;
++@property (nullable, nonatomic, readonly, strong) NSURLRequest *blockedRedirectRequest;
+ @property (nonatomic) BOOL scalesPageToFit;
+ 
+ - (instancetype)initWithUserAgent:(NSString * _Nullable)userAgent
+@@ -29,8 +39,12 @@
+ 
+ - (void)loadRequest:(NSURLRequest * _Nullable)request;
+ - (void)reload;
++// Call before delivering a remote click to the page, with the link under the cursor if there is one.
++- (void)noteUserClickWithLinkURL:(nullable NSURL *)linkURL;
++- (void)openBlockedRedirect;
+ - (void)goBack;
+ - (void)goForward;
++- (void)removePageOverlaysWithCompletion:(void (^ _Nullable)(NSInteger removedCount))completion;
+ - (nullable NSString *)stringByEvaluatingJavaScriptFromString:(NSString * _Nonnull)script;
+ - (NSString * _Nonnull)runtimeMediaPreferenceReport;
+ - (void)setUserAgent:(NSString * _Nullable)userAgent;
+--- a/_Project/Browser/BrowserWebView.m
++++ b/_Project/Browser/BrowserWebView.m
+@@ -1,4 +1,7 @@
+ #import "BrowserWebView.h"
++
++#import "BrowserContentBlocker.h"
++#import "BrowserHomePage.h"
+ 
+ #import <dlfcn.h>
+ #import <objc/message.h>
+@@ -31,8 +34,17 @@
+     });
+ }
+ 
++// Defined in UIApplication+BrowserSelectPressForwarding.m.
++extern BOOL BrowserIsDeliveringEvent(void);
++
++// Longest the main thread will ever spin waiting for the web content process. WebKit runs the
++// page out of process, so a busy page can leave a completion handler uncalled; without a bound
++// the main thread spins forever and the watchdog kills the app.
++static NSTimeInterval const kBrowserRunLoopPumpTimeout = 2.0;
++
+ static void BrowserPumpRunLoopUntil(BOOL *done) {
+-    while (!*done) {
++    NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow:kBrowserRunLoopPumpTimeout];
++    while (!*done && [deadline timeIntervalSinceNow] > 0.0) {
+         @autoreleasepool {
+             [[NSRunLoop currentRunLoop] runMode:NSDefaultRunLoopMode beforeDate:[NSDate dateWithTimeIntervalSinceNow:0.01]];
+         }
+@@ -274,7 +286,7 @@
+     }
+ }
+ 
+-static void BrowserConfigurePrivateMediaPreferences(id configuration) {
++static void BrowserConfigureWebKitPreferences(id configuration) {
+     if (configuration == nil) {
+         return;
+     }
+@@ -289,6 +301,7 @@
+         return;
+     }
+ 
++    BrowserSetBooleanSelectorIfAvailable(preferences, @"setJavaScriptCanOpenWindowsAutomatically:", NO);
+     BrowserSetBooleanSelectorIfAvailable(preferences, @"_setMediaSourceEnabled:", YES);
+     BrowserSetBooleanSelectorIfAvailable(preferences, @"_setManagedMediaSourceEnabled:", YES);
+     BrowserSetBooleanSelectorIfAvailable(preferences, @"_setMediaCapabilityGrantsEnabled:", YES);
+@@ -445,17 +458,7 @@
+     "})();";
+ }
+ 
+-static void BrowserInstallYouTubeCaptureUserScript(id configuration) {
+-    if (configuration == nil) {
+-        return;
+-    }
+-
+-    Class userContentControllerClass = NSClassFromString(kBrowserUserContentControllerClassName);
+-    Class userScriptClass = NSClassFromString(kBrowserUserScriptClassName);
+-    if (userContentControllerClass == Nil || userScriptClass == Nil) {
+-        return;
+-    }
+-
++static id BrowserUserContentControllerForConfiguration(id configuration) {
+     SEL userContentControllerGetter = NSSelectorFromString(@"userContentController");
+     SEL setUserContentControllerSelector = NSSelectorFromString(@"setUserContentController:");
+     id userContentController = nil;
+@@ -464,20 +467,26 @@
+     }
+ 
+     if (userContentController == nil && [configuration respondsToSelector:setUserContentControllerSelector]) {
++        Class userContentControllerClass = NSClassFromString(kBrowserUserContentControllerClassName);
+         userContentController = ((id (*)(id, SEL))objc_msgSend)((id)userContentControllerClass, @selector(new));
+         ((void (*)(id, SEL, id))objc_msgSend)(configuration, setUserContentControllerSelector, userContentController);
+     }
+-
++    return userContentController;
++}
++
++static void BrowserAddUserScript(id userContentController, NSString *source, BOOL mainFrameOnly) {
++    Class userScriptClass = NSClassFromString(kBrowserUserScriptClassName);
+     SEL addUserScriptSelector = NSSelectorFromString(@"addUserScript:");
+     SEL userScriptInitializer = NSSelectorFromString(@"initWithSource:injectionTime:forMainFrameOnly:");
+-    if (userContentController == nil ||
++    if (source.length == 0 ||
++        userContentController == nil ||
+         ![userContentController respondsToSelector:addUserScriptSelector] ||
+         ![userScriptClass instancesRespondToSelector:userScriptInitializer]) {
+         return;
+     }
+ 
+     id userScript = ((id (*)(id, SEL))objc_msgSend)((id)userScriptClass, @selector(alloc));
+-    userScript = ((id (*)(id, SEL, id, NSInteger, BOOL))objc_msgSend)(userScript, userScriptInitializer, BrowserYouTubeRequestCaptureScript(), 0, NO);
++    userScript = ((id (*)(id, SEL, id, NSInteger, BOOL))objc_msgSend)(userScript, userScriptInitializer, source, 0, mainFrameOnly);
+     if (userScript != nil) {
+         ((void (*)(id, SEL, id))objc_msgSend)(userContentController, addUserScriptSelector, userScript);
+     }
+@@ -490,6 +499,11 @@
+ @property (nullable, nonatomic, copy) NSString *lastTitle;
+ @property (nonatomic, copy) NSString *userAgent;
+ @property (nonatomic) BOOL loading;
++@property (nonatomic) BrowserAdBlockingState adBlockingState;
++@property (nullable, nonatomic, strong) NSURLRequest *blockedRedirectRequest;
++@property (nullable, nonatomic, strong) NSDate *lastUserClickDate;
++@property (nullable, nonatomic, strong) NSURL *lastClickedLinkURL;
++@property (nullable, nonatomic, strong) NSURL *userRequestedURL;
+ 
+ @end
+ 
+@@ -533,8 +547,14 @@
+     if (configuration != nil && [configuration respondsToSelector:allowsInlineMediaPlaybackSelector]) {
+         ((void (*)(id, SEL, BOOL))objc_msgSend)(configuration, allowsInlineMediaPlaybackSelector, allowsInlineMediaPlayback);
+     }
+-    BrowserConfigurePrivateMediaPreferences(configuration);
+-    BrowserInstallYouTubeCaptureUserScript(configuration);
++    BrowserConfigureWebKitPreferences(configuration);
++    SEL schemeHandlerSelector = NSSelectorFromString(@"setURLSchemeHandler:forURLScheme:");
++    if (configuration != nil && [configuration respondsToSelector:schemeHandlerSelector]) {
++        ((void (*)(id, SEL, id, id))objc_msgSend)(configuration, schemeHandlerSelector, [BrowserHomePage sharedHandler], @"browser");
++    }
++    id userContentController = BrowserUserContentControllerForConfiguration(configuration);
++    BrowserAddUserScript(userContentController, BrowserYouTubeRequestCaptureScript(), NO);
++    BrowserAddUserScript(userContentController, [BrowserContentBlocker pageShieldScript], NO);
+ 
+     id webViewObject = ((id (*)(id, SEL))objc_msgSend)((id)webViewClass, @selector(alloc));
+     SEL initializer = NSSelectorFromString(@"initWithFrame:configuration:");
+@@ -561,6 +581,15 @@
+ 
+     [self addSubview:runtimeView];
+     [self setUserAgent:userAgent];
++
++    // Hold the first navigation until the rules are installed, including on restored tabs.
++    self.adBlockingState = BrowserAdBlockingStatePreparing;
++    __weak typeof(self) weakSelf = self;
++    [BrowserContentBlocker installRulesInController:userContentController completion:^(BOOL installed) {
++        typeof(self) strongSelf = weakSelf;
++        strongSelf.adBlockingState = installed ? BrowserAdBlockingStateActive : BrowserAdBlockingStateUnavailable;
++        [strongSelf loadRequest:strongSelf.lastRequest];
++    }];
+ }
+ 
+ - (void)layoutSubviews {
+@@ -627,10 +656,32 @@
+         return;
+     }
+     self.lastRequest = request;
++    self.userRequestedURL = request.URL;
++    [self clearUserClick];
++    if (self.adBlockingState == BrowserAdBlockingStatePreparing) {
++        return;
++    }
+     SEL selector = NSSelectorFromString(@"loadRequest:");
+     if ([self.runtimeWebView respondsToSelector:selector]) {
+         ((id (*)(id, SEL, id))objc_msgSend)(self.runtimeWebView, selector, request);
+     }
++}
++
++- (void)noteUserClickWithLinkURL:(NSURL *)linkURL {
++    self.lastUserClickDate = [NSDate date];
++    self.lastClickedLinkURL = linkURL;
++}
++
++- (void)clearUserClick {
++    self.lastUserClickDate = nil;
++    self.lastClickedLinkURL = nil;
++}
++
++- (void)openBlockedRedirect {
++    NSURLRequest *request = self.blockedRedirectRequest;
++    self.blockedRedirectRequest = nil;
++    [self clearUserClick];
++    [self loadRequest:request];
+ }
+ 
+ - (void)reload {
+@@ -654,6 +705,22 @@
+     }
+ }
+ 
++- (void)removePageOverlaysWithCompletion:(void (^)(NSInteger removedCount))completion {
++    SEL selector = NSSelectorFromString(@"evaluateJavaScript:completionHandler:");
++    NSString *script = [BrowserContentBlocker overlayRemovalScript];
++    if (self.runtimeWebView == nil || script.length == 0 || ![self.runtimeWebView respondsToSelector:selector]) {
++        if (completion != nil) {
++            completion(-1);
++        }
++        return;
++    }
++    ((void (*)(id, SEL, id, id))objc_msgSend)(self.runtimeWebView, selector, script, ^(id result, NSError *error) {
++        if (completion != nil) {
++            completion(error == nil && [result respondsToSelector:@selector(integerValue)] ? [result integerValue] : -1);
++        }
++    });
++}
++
+ - (NSString *)stringByEvaluatingJavaScriptFromString:(NSString *)script {
+     if (script.length == 0 || self.runtimeWebView == nil) {
+         return nil;
+@@ -661,6 +728,13 @@
+ 
+     SEL selector = NSSelectorFromString(@"evaluateJavaScript:completionHandler:");
+     if (![self.runtimeWebView respondsToSelector:selector]) {
++        return nil;
++    }
++
++    // Spinning the run loop here would dispatch the next UIEvent and re-enter
++    // -[UIApplication sendEvent:] while the current one is still on the stack, which UIKit traps
++    // on. Callers reached from event delivery must use a cached value instead of blocking.
++    if (BrowserIsDeliveringEvent()) {
+         return nil;
+     }
+ 
+@@ -895,6 +969,13 @@
+     }
+ }
+ 
++- (void)webView:(id)webView didCommitNavigation:(id)navigation {
++    // A new page is showing, so earlier clicks and blocked requests no longer apply to it.
++    [self clearUserClick];
++    self.blockedRedirectRequest = nil;
++    self.userRequestedURL = nil;
++}
++
+ - (void)webView:(id)webView didFinishNavigation:(id)navigation {
+     self.loading = NO;
+     self.lastTitle = [self title];
+@@ -908,6 +989,7 @@
+ 
+ - (void)webView:(id)webView didFailNavigation:(id)navigation withError:(NSError *)error {
+     self.loading = NO;
++    self.userRequestedURL = nil;
+     if ([self.delegate respondsToSelector:@selector(webView:didFailLoadWithError:)]) {
+         [self.delegate webView:self didFailLoadWithError:error];
+     }
+@@ -915,6 +997,7 @@
+ 
+ - (void)webView:(id)webView didFailProvisionalNavigation:(id)navigation withError:(NSError *)error {
+     self.loading = NO;
++    self.userRequestedURL = nil;
+     if ([self.delegate respondsToSelector:@selector(webView:didFailLoadWithError:)]) {
+         [self.delegate webView:self didFailLoadWithError:error];
+     }
+@@ -936,14 +1019,48 @@
+ }
+ 
+ - (NSInteger)navigationTypeFromNavigationAction:(id)navigationAction {
+-    if (navigationAction == nil) {
+-        return 0;
+-    }
+     SEL navigationTypeSelector = NSSelectorFromString(@"navigationType");
+     if (![navigationAction respondsToSelector:navigationTypeSelector]) {
+-        return 0;
++        return -1; // WKNavigationTypeOther
+     }
+     return ((NSInteger (*)(id, SEL))objc_msgSend)(navigationAction, navigationTypeSelector);
++}
++
++- (BOOL)shouldBlockNavigationAction:(id)navigationAction request:(NSURLRequest *)request navigationType:(NSInteger)navigationType {
++    static const NSTimeInterval recentClickWindow = 4.0;
++    NSDate *clickDate = self.lastUserClickDate;
++    BOOL followsRecentClick = clickDate != nil && -clickDate.timeIntervalSinceNow < recentClickWindow;
++    SEL isRedirectSelector = NSSelectorFromString(@"_isRedirect");
++    BOOL isRedirect = [navigationAction respondsToSelector:isRedirectSelector] &&
++        ((BOOL (*)(id, SEL))objc_msgSend)(navigationAction, isRedirectSelector);
++    BOOL userRequested = self.userRequestedURL != nil && [self.userRequestedURL isEqual:request.URL];
++    return [BrowserContentBlocker shouldBlockNavigationToURL:request.URL
++                                                     fromURL:[self currentURL]
++                                              navigationType:navigationType
++                                                  isRedirect:isRedirect
++                                               userRequested:userRequested
++                                          followsRecentClick:followsRecentClick];
++}
++
++- (void)recordBlockedNavigationToRequest:(NSURLRequest *)request {
++    NSLog(@"[BrowserContentBlocker] Site lock blocked navigation to %@.", request.URL.host);
++    self.blockedRedirectRequest = request;
++    if ([self.delegate respondsToSelector:@selector(webView:didBlockRedirectToRequest:)]) {
++        [self.delegate webView:self didBlockRedirectToRequest:request];
++    }
++}
++
++- (BOOL)handleBrowserActionRequest:(NSURLRequest *)request {
++    if (![BrowserHomePage isBrowserURL:request.URL] || [BrowserHomePage isHomePageURL:request.URL]) {
++        return NO;
++    }
++    NSString *action = request.URL.host.lowercaseString ?: @"";
++    dispatch_async(dispatch_get_main_queue(), ^{
++        if ([self.delegate respondsToSelector:@selector(webView:didRequestBrowserAction:)]) {
++            [self.delegate webView:self didRequestBrowserAction:action];
++        }
++    });
++    return YES;
+ }
+ 
+ - (void)webView:(id)webView decidePolicyForNavigationAction:(id)navigationAction decisionHandler:(void (^)(NSInteger policy))decisionHandler {
+@@ -954,10 +1071,37 @@
+     SEL targetFrameSelector = NSSelectorFromString(@"targetFrame");
+     if ([navigationAction respondsToSelector:targetFrameSelector]) {
+         id targetFrame = ((id (*)(id, SEL))objc_msgSend)(navigationAction, targetFrameSelector);
++        if (targetFrame == nil) {
++            BOOL allowNewWindow = [BrowserContentBlocker allowsNewWindowForAction:navigationAction request:request navigationType:navigationType];
++            if (allowNewWindow && [self shouldBlockNavigationAction:navigationAction request:request navigationType:navigationType]) {
++                [self recordBlockedNavigationToRequest:request];
++                allowNewWindow = NO;
++            }
++            if (decisionHandler != nil) {
++                decisionHandler(allowNewWindow ? 1 : 0);
++            }
++            return;
++        }
+         SEL mainFrameSelector = NSSelectorFromString(@"isMainFrame");
+-        if (targetFrame != nil && [targetFrame respondsToSelector:mainFrameSelector]) {
++        if ([targetFrame respondsToSelector:mainFrameSelector]) {
+             isMainFrameRequest = ((BOOL (*)(id, SEL))objc_msgSend)(targetFrame, mainFrameSelector);
+         }
++    }
++
++    BOOL blocked = NO;
++    if ([self handleBrowserActionRequest:request]) {
++        blocked = YES;
++    } else if (isMainFrameRequest && [self shouldBlockNavigationAction:navigationAction request:request navigationType:navigationType]) {
++        [self recordBlockedNavigationToRequest:request];
++        blocked = YES;
++    } else if (!isMainFrameRequest && [BrowserHomePage isBrowserURL:request.URL]) {
++        blocked = YES;
++    }
++    if (blocked) {
++        if (decisionHandler != nil) {
++            decisionHandler(0);
++        }
++        return;
+     }
+ 
+     BOOL shouldAllow = YES;
+@@ -984,6 +1128,13 @@
+ 
+     NSURLRequest *request = [self requestFromNavigationAction:navigationAction];
+     NSInteger navigationType = [self navigationTypeFromNavigationAction:navigationAction];
++    if (![BrowserContentBlocker allowsNewWindowForAction:navigationAction request:request navigationType:navigationType]) {
++        return nil;
++    }
++    if ([self shouldBlockNavigationAction:navigationAction request:request navigationType:navigationType]) {
++        [self recordBlockedNavigationToRequest:request];
++        return nil;
++    }
+ 
+     BOOL delegateHandlesNewTabRequests = [self.delegate respondsToSelector:@selector(webView:shouldCreateNewTabWithRequest:navigationType:)];
+     BOOL handledInTab = NO;
+--- a/_Project/Browser/Info.plist
++++ b/_Project/Browser/Info.plist
+@@ -31,6 +31,25 @@
+ 		<key>NSAllowsArbitraryLoads</key>
+ 		<true/>
+ 	</dict>
++	<key>UIApplicationSceneManifest</key>
++	<dict>
++		<key>UIApplicationSupportsMultipleScenes</key>
++		<false/>
++		<key>UISceneConfigurations</key>
++		<dict>
++			<key>UIWindowSceneSessionRoleApplication</key>
++			<array>
++				<dict>
++					<key>UISceneConfigurationName</key>
++					<string>Default Configuration</string>
++					<key>UISceneDelegateClassName</key>
++					<string>AppDelegate</string>
++					<key>UISceneStoryboardFile</key>
++					<string>Main</string>
++				</dict>
++			</array>
++		</dict>
++	</dict>
+ 	<key>UIMainStoryboardFile</key>
+ 	<string>Main</string>
+ 	<key>UIRequiredDeviceCapabilities</key>
+--- a/_Project/Browser/UIApplication+BrowserSelectPressForwarding.m
++++ b/_Project/Browser/UIApplication+BrowserSelectPressForwarding.m
+@@ -4,6 +4,15 @@
+ #import <objc/runtime.h>
+ 
+ NSString * const BrowserGlobalSelectPressEndedNotification = @"BrowserGlobalSelectPressEndedNotification";
++
++// Depth of -[UIApplication sendEvent:] on the current stack. Anything that would spin the run
++// loop must not do so while an event is being delivered: spinning dispatches the next event and
++// re-enters sendEvent:, which UIKit traps on (EXC_BREAKPOINT) from tvOS 27 onwards.
++static NSInteger sBrowserSendEventDepth = 0;
++
++BOOL BrowserIsDeliveringEvent(void) {
++    return sBrowserSendEventDepth > 0;
++}
+ static BOOL sBrowserNativeScrubTracking = NO;
+ static CGFloat sBrowserNativePendingScrubPixels = 0.0;
+ static CGPoint sBrowserNativeLastTouchLocation = {0, 0};
+@@ -112,6 +121,15 @@
+ }
+ 
+ - (void)browser_sendEvent:(UIEvent *)event {
++    sBrowserSendEventDepth += 1;
++    @try {
++        [self browser_deliverEvent:event];
++    } @finally {
++        sBrowserSendEventDepth -= 1;
++    }
++}
++
++- (void)browser_deliverEvent:(UIEvent *)event {
+     Class nativeVideoPlayerClass = NSClassFromString(@"BrowserNativeVideoPlayerViewController");
+     UIViewController *nativeVideoPlayerViewController = BrowserFindPresentedNativeVideoPlayerViewController(self, nativeVideoPlayerClass);
+ 
+--- a/_Project/Browser/ViewController.m
++++ b/_Project/Browser/ViewController.m
+@@ -7,7 +7,9 @@
+ //
+ 
+ #import "BrowserMenuCoordinator.h"
++#import "BrowserContentBlocker.h"
+ #import "BrowserDOMInteractionService.h"
++#import "BrowserHomePage.h"
+ #import "BrowserNavigationService.h"
+ #import "BrowserPageActionCoordinator.h"
+ #import "BrowserPreferencesStore.h"
+@@ -19,6 +21,10 @@
+ #import "BrowserVideoPlaybackCoordinator.h"
+ #import "BrowserViewModel.h"
+ #import "ViewController.h"
++
++#import <QuartzCore/QuartzCore.h>
++
++extern BOOL BrowserIsDeliveringEvent(void);
+ 
+ static NSString * const kBrowserGlobalSelectPressEndedNotification = @"BrowserGlobalSelectPressEndedNotification";
+ 
+@@ -46,6 +52,9 @@
+ @property (nonatomic) BOOL displayedHintsOnLaunch;
+ @property (nonatomic) BOOL scrollViewAllowBounces;
+ @property (nonatomic, getter=isTopBarFocusActive) BOOL topBarFocusActive;
++@property (nonatomic, copy) NSString *cachedHoverState;
++@property (nonatomic) BOOL hoverRefreshScheduled;
++@property (nonatomic) CFTimeInterval lastHoverRefreshTime;
+ 
+ @end
+ 
+@@ -238,7 +247,7 @@
+             [self browserShowTabOverview];
+             break;
+         case BrowserTopBarActionURL:
+-            [self showInputURLorSearchGoogle];
++            [self showAddressBarInput];
+             break;
+         case BrowserTopBarActionFullscreen:
+             if (self.viewModel.topNavigationBarVisible) {
+@@ -306,52 +315,53 @@
+     [self.webview stringByEvaluatingJavaScriptFromString:jsString];
+ }
+ 
+-- (void)showInputURLorSearchGoogle {
+-    UIAlertController *alertController = [UIAlertController alertControllerWithTitle:@"Enter URL or Search Terms"
+-                                                                             message:@""
++- (void)showAddressBarInput {
++    [self showAddressBarInputWithText:nil];
++}
++
++- (void)showAddressBarInputWithText:(NSString *)initialText {
++    UIAlertController *alertController = [UIAlertController alertControllerWithTitle:@"Search or enter URL"
++                                                                             message:nil
+                                                                       preferredStyle:UIAlertControllerStyleAlert];
+ 
+     [alertController addTextFieldWithConfigurationHandler:^(UITextField *textField) {
+         textField.keyboardType = UIKeyboardTypeURL;
+-        textField.placeholder = @"Enter URL or Search Terms";
++        textField.placeholder = @"Search Google or type a website";
++        textField.text = initialText;
++        textField.autocapitalizationType = UITextAutocapitalizationTypeNone;
++        textField.autocorrectionType = UITextAutocorrectionTypeNo;
+         textField.textColor = kTextColor();
+         [textField setReturnKeyType:UIReturnKeyDone];
+     }];
+ 
+     __weak typeof(self) weakSelf = self;
+-    [alertController addAction:[UIAlertAction actionWithTitle:@"Search Google"
+-                                                        style:UIAlertActionStyleDefault
+-                                                      handler:^(__unused UIAlertAction *action) {
+-        UITextField *textField = alertController.textFields.firstObject;
+-        NSURLRequest *searchRequest = [weakSelf.navigationService googleSearchRequestForQuery:textField.text];
+-        if (searchRequest != nil) {
+-            [weakSelf.webview loadRequest:searchRequest];
+-        } else {
+-            [weakSelf requestURLorSearchInput];
+-        }
+-    }]];
+-    [alertController addAction:[UIAlertAction actionWithTitle:@"Go To Website"
+-                                                        style:UIAlertActionStyleDefault
+-                                                      handler:^(__unused UIAlertAction *action) {
+-        UITextField *textField = alertController.textFields.firstObject;
+-        if (textField.text.length == 0) {
+-            [weakSelf requestURLorSearchInput];
++    __weak UIAlertController *weakAlert = alertController;
++    UIAlertAction *goAction = [UIAlertAction actionWithTitle:@"Go"
++                                                      style:UIAlertActionStyleDefault
++                                                    handler:^(__unused UIAlertAction *action) {
++        NSString *input = weakAlert.textFields.firstObject.text;
++        NSURLRequest *request = [weakSelf.navigationService requestForAddressBarInput:input];
++        if (request != nil) {
++            [weakSelf.webview loadRequest:request];
+             return;
+         }
+-        NSURLRequest *navigationRequest = [weakSelf.navigationService requestForEnteredAddressString:textField.text];
+-        if (navigationRequest != nil) {
+-            [weakSelf.webview loadRequest:navigationRequest];
+-        } else {
+-            [weakSelf requestURLorSearchInput];
+-        }
+-    }]];
+-    [alertController addAction:[UIAlertAction actionWithTitle:nil style:UIAlertActionStyleCancel handler:nil]];
++        UIAlertController *errorAlert = [UIAlertController alertControllerWithTitle:@"Could not open address"
++                                                                            message:@"Enter an HTTP or HTTPS address, or type a search term."
++                                                                     preferredStyle:UIAlertControllerStyleAlert];
++        [errorAlert addAction:[UIAlertAction actionWithTitle:@"Try Again"
++                                                       style:UIAlertActionStyleDefault
++                                                     handler:^(__unused UIAlertAction *retry) {
++            [weakSelf showAddressBarInputWithText:input];
++        }]];
++        [errorAlert addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
++        [weakSelf browserPresentViewController:errorAlert];
++    }];
++    [alertController addAction:goAction];
++    alertController.preferredAction = goAction;
++    [alertController addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
+     [self presentViewController:alertController animated:YES completion:nil];
+ 
+-    UITextField *textField = alertController.textFields.firstObject;
+-    if (self.webview.request == nil || self.webview.request.URL.absoluteString.length > 0) {
+-        [textField becomeFirstResponder];
+-    }
++    [alertController.textFields.firstObject becomeFirstResponder];
+ }
+ 
+ - (void)requestURLorSearchInput {
+@@ -359,6 +369,59 @@
+                                                                              message:@""
+                                                                       preferredStyle:UIAlertControllerStyleAlert];
+ 
++    [alertController addAction:[UIAlertAction actionWithTitle:@"Search or Enter URL"
++                                                        style:UIAlertActionStyleDefault
++                                                      handler:^(__unused UIAlertAction *action) {
++        [self showAddressBarInput];
++    }]];
++
++    NSURL *currentURL = self.webview.request.URL;
++    NSString *scheme = currentURL.scheme.lowercaseString;
++    if ([BrowserHomePage isHomePageURL:currentURL]) {
++        [alertController addAction:[UIAlertAction actionWithTitle:@"Edit Bookmarks"
++                                                            style:UIAlertActionStyleDefault
++                                                          handler:^(__unused UIAlertAction *action) {
++            [self showBookmarkEditor];
++        }]];
++    }
++    if ([scheme isEqualToString:@"https"] || [scheme isEqualToString:@"http"]) {
++        [alertController addAction:[UIAlertAction actionWithTitle:@"Add to Home Bookmarks"
++                                                            style:UIAlertActionStyleDefault
++                                                          handler:^(__unused UIAlertAction *action) {
++            NSString *title = self.webview.title.length > 0 ? self.webview.title : currentURL.host;
++            [BrowserHomePage addBookmarkWithTitle:title URLString:currentURL.absoluteString];
++            [self showStatusBanner:[NSString stringWithFormat:@"Added %@ to Home", currentURL.host]];
++        }]];
++        [alertController addAction:[UIAlertAction actionWithTitle:@"Edit Current Address"
++                                                            style:UIAlertActionStyleDefault
++                                                          handler:^(__unused UIAlertAction *action) {
++            [self showAddressBarInputWithText:currentURL.absoluteString];
++        }]];
++    }
++
++    NSString *blockedHost = self.webview.blockedRedirectRequest.URL.host;
++    if (blockedHost.length > 0) {
++        [alertController addAction:[UIAlertAction actionWithTitle:[NSString stringWithFormat:@"Open Blocked Page (%@)", blockedHost]
++                                                            style:UIAlertActionStyleDefault
++                                                          handler:^(__unused UIAlertAction *action) {
++            [self.webview openBlockedRedirect];
++        }]];
++        [alertController addAction:[UIAlertAction actionWithTitle:[NSString stringWithFormat:@"Always Allow %@", [BrowserContentBlocker siteForHost:blockedHost]]
++                                                            style:UIAlertActionStyleDefault
++                                                          handler:^(__unused UIAlertAction *action) {
++            [BrowserContentBlocker allowSiteForHost:blockedHost];
++            [self.webview openBlockedRedirect];
++        }]];
++    }
++
++    if (currentURL.absoluteString.length > 0) {
++        [alertController addAction:[UIAlertAction actionWithTitle:@"Remove Pop-ups & Overlays"
++                                                            style:UIAlertActionStyleDefault
++                                                          handler:^(__unused UIAlertAction *action) {
++            [self.webview removePageOverlaysWithCompletion:nil];
++        }]];
++    }
++
+     if (self.webview.canGoForward) {
+         [alertController addAction:[UIAlertAction actionWithTitle:@"Go Forward"
+                                                             style:UIAlertActionStyleDefault
+@@ -367,13 +430,7 @@
+         }]];
+     }
+ 
+-    [alertController addAction:[UIAlertAction actionWithTitle:@"Input URL or Search with Google"
+-                                                        style:UIAlertActionStyleDefault
+-                                                      handler:^(__unused UIAlertAction *action) {
+-        [self showInputURLorSearchGoogle];
+-    }]];
+-
+-    if (self.webview.request != nil && self.webview.request.URL.absoluteString.length > 0) {
++    if (currentURL.absoluteString.length > 0) {
+         [alertController addAction:[UIAlertAction actionWithTitle:@"Reload Page"
+                                                             style:UIAlertActionStyleDefault
+                                                           handler:^(__unused UIAlertAction *action) {
+@@ -697,8 +754,52 @@
+     if (webPoint.y < 0) {
+         return @"false";
+     }
++
++    // This is called from touchesMoved:, i.e. from inside UIKit event delivery, where querying the
++    // page synchronously would spin the run loop and re-enter -[UIApplication sendEvent:]. Answer
++    // from the last known value and refresh it on a later turn of the run loop, once the event has
++    // finished being delivered and blocking is safe again.
++    if (BrowserIsDeliveringEvent()) {
++        [self browserScheduleHoverStateRefresh];
++        return self.cachedHoverState ?: @"false";
++    }
++
+     CGPoint domPoint = [self browserDOMPointForCursor];
+-    return [self.pageActionCoordinator hoverStateAtDOMPoint:domPoint webView:self.webview];
++    NSString *state = [self.pageActionCoordinator hoverStateAtDOMPoint:domPoint webView:self.webview];
++    self.cachedHoverState = state;
++    return state;
++}
++
++- (void)browserScheduleHoverStateRefresh {
++    // One refresh in flight at a time, and no more than ten a second: the query costs a round trip
++    // to the web content process and the cursor only needs to keep up with the eye.
++    if (self.hoverRefreshScheduled) {
++        return;
++    }
++    CFTimeInterval now = CACurrentMediaTime();
++    if ((now - self.lastHoverRefreshTime) < 0.1) {
++        return;
++    }
++
++    self.hoverRefreshScheduled = YES;
++    __weak typeof(self) weakSelf = self;
++    dispatch_async(dispatch_get_main_queue(), ^{
++        typeof(self) strongSelf = weakSelf;
++        if (strongSelf == nil) {
++            return;
++        }
++        strongSelf.hoverRefreshScheduled = NO;
++        strongSelf.lastHoverRefreshTime = CACurrentMediaTime();
++        if (strongSelf.webview.request == nil || !strongSelf.remoteInputController.cursorModeEnabled) {
++            return;
++        }
++
++        CGPoint domPoint = [strongSelf browserDOMPointForCursor];
++        NSString *state = [strongSelf.pageActionCoordinator hoverStateAtDOMPoint:domPoint webView:strongSelf.webview];
++        if (state.length > 0) {
++            strongSelf.cachedHoverState = state;
++        }
++    });
+ }
+ 
+ - (void)browserRemoteInputControllerSetWebInteractionEnabled:(BOOL)enabled {
+@@ -712,15 +813,145 @@
+ #pragma mark - BrowserWebViewDelegate
+ 
+ - (BOOL)webView:(id)webView shouldCreateNewTabWithRequest:(NSURLRequest *)request navigationType:(NSInteger)navigationType {
+-    (void)webView;
+     (void)navigationType;
+-    return [self.tabCoordinator createNewTabWithRequest:request];
++    return webView == self.webview && [self.tabCoordinator createNewTabWithRequest:request];
+ }
+ 
+ - (BOOL)webView:(id)webView shouldStartLoadWithRequest:(NSURLRequest *)request navigationType:(NSInteger)navigationType {
+     (void)navigationType;
+     [self.tabCoordinator prepareTabForRequest:request webView:webView];
+     return YES;
++}
++
++- (void)webView:(id)webView didBlockRedirectToRequest:(NSURLRequest *)request {
++    if (webView != self.webview) {
++        return;
++    }
++    [self showStatusBanner:[NSString stringWithFormat:@"Blocked %@ · Play/Pause to open it anyway", request.URL.host ?: @"a redirect"]];
++}
++
++- (void)webView:(id)webView didRequestBrowserAction:(NSString *)action {
++    if (webView != self.webview || self.presentedViewController != nil) {
++        return;
++    }
++    if ([action isEqualToString:@"search"]) {
++        [self showAddressBarInput];
++    } else if ([action isEqualToString:@"bookmarks"]) {
++        [self showBookmarkEditor];
++    }
++}
++
++- (void)reloadIfShowingHomePage {
++    if ([BrowserHomePage isHomePageURL:self.webview.request.URL]) {
++        [self.webview reload];
++    }
++}
++
++- (void)showBookmarkEditor {
++    UIAlertController *alertController = [UIAlertController alertControllerWithTitle:@"Bookmarks"
++                                                                             message:@"Bookmarked sites appear on the Home page and are always allowed through the site lock."
++                                                                      preferredStyle:UIAlertControllerStyleAlert];
++    __weak typeof(self) weakSelf = self;
++    [alertController addAction:[UIAlertAction actionWithTitle:@"Add a Bookmark"
++                                                        style:UIAlertActionStyleDefault
++                                                      handler:^(__unused UIAlertAction *action) {
++        [weakSelf showAddBookmarkPrompt];
++    }]];
++    if ([BrowserHomePage bookmarks].count > 0) {
++        [alertController addAction:[UIAlertAction actionWithTitle:@"Remove a Bookmark"
++                                                            style:UIAlertActionStyleDestructive
++                                                          handler:^(__unused UIAlertAction *action) {
++            [weakSelf showRemoveBookmarkMenu];
++        }]];
++    }
++    [alertController addAction:[UIAlertAction actionWithTitle:@"Done" style:UIAlertActionStyleCancel handler:nil]];
++    [self presentViewController:alertController animated:YES completion:nil];
++}
++
++- (void)showAddBookmarkPrompt {
++    UIAlertController *alertController = [UIAlertController alertControllerWithTitle:@"Add a Bookmark"
++                                                                             message:@"Enter a website address and an optional name."
++                                                                      preferredStyle:UIAlertControllerStyleAlert];
++    [alertController addTextFieldWithConfigurationHandler:^(UITextField *textField) {
++        textField.placeholder = @"Website, e.g. example.com";
++        textField.keyboardType = UIKeyboardTypeURL;
++        textField.autocapitalizationType = UITextAutocapitalizationTypeNone;
++        textField.autocorrectionType = UITextAutocorrectionTypeNo;
++    }];
++    [alertController addTextFieldWithConfigurationHandler:^(UITextField *textField) {
++        textField.placeholder = @"Name (optional)";
++    }];
++    __weak typeof(self) weakSelf = self;
++    UIAlertAction *saveAction = [UIAlertAction actionWithTitle:@"Save"
++                                                         style:UIAlertActionStyleDefault
++                                                       handler:^(__unused UIAlertAction *action) {
++        NSString *address = alertController.textFields[0].text ?: @"";
++        NSURLRequest *request = [weakSelf.navigationService requestForAddressBarInput:address];
++        NSURL *URL = request.URL;
++        // Text that isn't an address becomes a Google search, which shouldn't be saved as a site.
++        BOOL becameSearch = [URL.host isEqualToString:@"www.google.com"] && [URL.path isEqualToString:@"/search"] &&
++            ![address.lowercaseString containsString:@"google."];
++        if (URL.host.length == 0 || becameSearch) {
++            [weakSelf showStatusBanner:@"That doesn't look like a website address"];
++            return;
++        }
++        NSString *URLString = [URL.scheme isEqualToString:@"http"]
++            ? [@"https" stringByAppendingString:[URL.absoluteString substringFromIndex:4]]
++            : URL.absoluteString;
++        [BrowserHomePage addBookmarkWithTitle:[alertController.textFields[1].text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet]
++                                    URLString:URLString];
++        [weakSelf reloadIfShowingHomePage];
++    }];
++    [alertController addAction:saveAction];
++    [alertController addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
++    alertController.preferredAction = saveAction;
++    [self presentViewController:alertController animated:YES completion:nil];
++}
++
++- (void)showRemoveBookmarkMenu {
++    UIAlertController *alertController = [UIAlertController alertControllerWithTitle:@"Remove a Bookmark"
++                                                                             message:nil
++                                                                      preferredStyle:UIAlertControllerStyleAlert];
++    __weak typeof(self) weakSelf = self;
++    [[BrowserHomePage bookmarks] enumerateObjectsUsingBlock:^(NSArray<NSString *> *bookmark, NSUInteger index, __unused BOOL *stop) {
++        NSString *title = bookmark[1].length > 0 ? bookmark[1] : bookmark[0];
++        [alertController addAction:[UIAlertAction actionWithTitle:title
++                                                            style:UIAlertActionStyleDestructive
++                                                          handler:^(__unused UIAlertAction *action) {
++            [BrowserHomePage removeBookmarkAtIndex:index];
++            [weakSelf reloadIfShowingHomePage];
++        }]];
++    }];
++    [alertController addAction:[UIAlertAction actionWithTitle:@"Cancel" style:UIAlertActionStyleCancel handler:nil]];
++    [self presentViewController:alertController animated:YES completion:nil];
++}
++
++- (void)showStatusBanner:(NSString *)message {
++    static const NSInteger bannerTag = 0xB10C;
++    [[self.view viewWithTag:bannerTag] removeFromSuperview];
++
++    UILabel *banner = [[UILabel alloc] init];
++    banner.tag = bannerTag;
++    banner.text = [NSString stringWithFormat:@"   %@   ", message];
++    banner.font = [UIFont systemFontOfSize:28 weight:UIFontWeightSemibold];
++    banner.textColor = UIColor.whiteColor;
++    banner.backgroundColor = [UIColor colorWithWhite:0.1 alpha:0.9];
++    banner.layer.cornerRadius = 24;
++    banner.layer.masksToBounds = YES;
++    banner.userInteractionEnabled = NO;
++    [banner sizeToFit];
++    CGRect frame = banner.frame;
++    frame.size.height = 64;
++    frame.origin.x = (CGRectGetWidth(self.view.bounds) - CGRectGetWidth(frame)) / 2.0;
++    frame.origin.y = CGRectGetHeight(self.view.bounds) - CGRectGetHeight(frame) - 60;
++    banner.frame = frame;
++    [self.view addSubview:banner];
++
++    [UIView animateWithDuration:0.4 delay:3.0 options:0 animations:^{
++        banner.alpha = 0.0;
++    } completion:^(__unused BOOL finished) {
++        [banner removeFromSuperview];
++    }];
+ }
+ 
+ - (void)webViewDidStartLoad:(id)webView {

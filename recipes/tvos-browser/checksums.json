@@ -1,0 +1,9 @@
+{
+  "changes.patch": "14c3f1825b2ab28f551493304ba0fefa44f00e343001e4949cf3ef04cf03f92f",
+  "overlay/_Project/Browser/BrowserContentBlocker.h": "184fa031b09c82a914b28a0e4ec79a208ee1e1a8d692b7dd8762cdefe80a3d3c",
+  "overlay/_Project/Browser/BrowserContentBlocker.m": "dae8816123002a06cccffebcd2b97f815a531080b51677c0ed270cc138bb3302",
+  "overlay/_Project/Browser/BrowserHomePage.h": "3d93671611a15b85268f940d6f8699596f173048c008afecdafca52d15bc4895",
+  "overlay/_Project/Browser/BrowserHomePage.m": "4a0e798fb3f36836638498f5e1e479874b2ffb99ec4d4d3a5f534298039f86e7",
+  "overlay/_Project/Browser/BrowserOverlayRemoval.js": "e5b9aa73001b4181c10fb11ac774103b45502a4a5b0ec4b06515d9ce8eb428d3",
+  "overlay/_Project/Browser/BrowserPageShield.js": "15468745f1d2205ba7f4ef81328999a7ad37bce70c059a2d48abc4449065e1c7"
+}

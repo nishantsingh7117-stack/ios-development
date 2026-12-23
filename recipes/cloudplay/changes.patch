@@ -1,0 +1,1200 @@
+--- a/Apps/Stratix/Sources/Stratix/Auth/AuthView.swift
++++ b/Apps/Stratix/Sources/Stratix/Auth/AuthView.swift
+@@ -34,7 +34,7 @@
+                     StratixAppIcon()
+                         .frame(width: 180, height: 180)
+ 
+-                    Text("Welcome to STRATIX")
++                    Text("Welcome to CloudPlay")
+                         .font(.system(size: 56, weight: .heavy, design: .rounded))
+                         .foregroundStyle(StratixTheme.Colors.textPrimary)
+ 
+@@ -68,6 +68,7 @@
+                             .gamePassFocusRing(isFocused: isFocused, cornerRadius: 24)
+                         }
+                     }
++                    .disabled(sessionController.isSigningOut)
+                     .focused($isSignInFocused)
+                     .buttonStyle(CloudLibraryTVButtonStyle())
+                     .gamePassDisableSystemFocusEffect()
+--- a/Apps/Stratix/Sources/Stratix/Features/CloudLibrary/Root/CloudLibraryLayoutPolicy.swift
++++ b/Apps/Stratix/Sources/Stratix/Features/CloudLibrary/Root/CloudLibraryLayoutPolicy.swift
+@@ -31,11 +31,10 @@
+         browseRoute: CloudLibraryBrowseRoute,
+         utilityRoute: ShellUtilityRoute?
+     ) -> CGFloat {
+-        browseRouteSpacing(
+-            browseRoute: browseRoute,
+-            utilityRoute: utilityRoute,
+-            value: StratixTheme.Shell.browseRouteLeadingInset
+-        )
++        if utilityRoute == nil, browseRoute == .home {
++            return 0
++        }
++        return StratixTheme.Shell.browseRouteLeadingInset
+     }
+ 
+     private func browseRouteSpacing(
+--- a/Apps/Stratix/Sources/Stratix/Features/CloudLibrary/Settings/CloudLibrarySettingsComponents.swift
++++ b/Apps/Stratix/Sources/Stratix/Features/CloudLibrary/Settings/CloudLibrarySettingsComponents.swift
+@@ -69,7 +69,8 @@
+                         Text(title)
+                             .font(StratixTypography.rounded(18, weight: .bold, dynamicTypeSize: dynamicTypeSize))
+                             .foregroundStyle(isSelected ? Color.black : StratixTheme.Colors.textPrimary)
+-                            .lineLimit(1)
++                            .lineLimit(2)
++                            .fixedSize(horizontal: false, vertical: true)
+ 
+                         if let subtitle, !subtitle.isEmpty {
+                             Text(subtitle)
+@@ -233,6 +234,7 @@
+ 
+             Toggle("", isOn: $isOn)
+                 .labelsHidden()
++                .accessibilityLabel(title)
+                 .tint(StratixTheme.Colors.accent)
+         }
+         .padding(.horizontal, 16)
+--- a/Apps/Stratix/Sources/Stratix/Features/CloudLibrary/Settings/CloudLibrarySettingsControllerPane.swift
++++ b/Apps/Stratix/Sources/Stratix/Features/CloudLibrary/Settings/CloudLibrarySettingsControllerPane.swift
+@@ -7,6 +7,10 @@
+ extension CloudLibrarySettingsView {
+     var controllerPane: some View {
+         VStack(alignment: .leading, spacing: 18) {
++            CloudLibraryPageSectionCard(title: "Connection") {
++                ControllerConnectionControls()
++            }
++
+             CloudLibraryPageSectionCard(title: "Controller", subtitle: "Input feel, mapping, and responsiveness") {
+                 VStack(alignment: .leading, spacing: 12) {
+                     CloudLibraryToggleRow(title: "Vibration / Rumble", subtitle: "Enable controller haptics", isOn: controllerBinding(\.vibrationEnabled))
+--- a/Apps/Stratix/Sources/Stratix/Features/CloudLibrary/Settings/CloudLibrarySettingsSidebar.swift
++++ b/Apps/Stratix/Sources/Stratix/Features/CloudLibrary/Settings/CloudLibrarySettingsSidebar.swift
+@@ -6,51 +6,59 @@
+ 
+ extension CloudLibrarySettingsView {
+     var sidebar: some View {
+-        VStack(alignment: .leading, spacing: 16) {
+-            headerCard
++        ScrollView {
++            VStack(alignment: .leading, spacing: 16) {
++                headerCard
+ 
+-            VStack(alignment: .leading, spacing: 12) {
+-                Text("Settings")
+-                    .font(StratixTypography.rounded(13, weight: .bold, dynamicTypeSize: dynamicTypeSize))
+-                    .foregroundStyle(StratixTheme.Colors.textMuted)
+-                    .textCase(.uppercase)
++                VStack(alignment: .leading, spacing: 12) {
++                    Text("Settings")
++                        .font(StratixTypography.rounded(13, weight: .bold, dynamicTypeSize: dynamicTypeSize))
++                        .foregroundStyle(StratixTheme.Colors.textMuted)
++                        .textCase(.uppercase)
+ 
+-                ForEach(CloudLibrarySettingsPane.visibleCases(isAdvanced: isAdvancedMode)) { pane in
+-                    CloudLibrarySidebarButton(
+-                        title: pane.title,
+-                        subtitle: pane.subtitle,
+-                        systemImage: pane.systemImage,
+-                        isSelected: selectedPane == pane
+-                    ) {
+-                        selectedPane = pane
++                    ForEach(CloudLibrarySettingsPane.visibleCases(isAdvanced: isAdvancedMode)) { pane in
++                        CloudLibrarySidebarButton(
++                            title: pane.title,
++                            subtitle: pane.subtitle,
++                            systemImage: pane.systemImage,
++                            isSelected: selectedPane == pane
++                        ) {
++                            selectedPane = pane
++                        }
++                        .accessibilityIdentifier("settings_category_\(pane.rawValue)")
++                        .focused($focusedSidebarTarget, equals: .pane(pane))
++                        .onMoveCommand(perform: requestSideRailEntryOnLeft)
+                     }
+-                    .focused($focusedPane, equals: pane)
+-                    .defaultFocus($focusedPane, pane)
+-                    .onMoveCommand(perform: requestSideRailEntryOnLeft)
+                 }
++
++                Spacer(minLength: 0)
++
++                CloudLibrarySettingsActionButton(
++                    title: isAdvancedMode ? "Switch to Basic" : "Switch to Advanced",
++                    systemImage: isAdvancedMode ? "sparkles" : "slider.horizontal.3"
++                ) {
++                    isAdvancedMode.toggle()
++                }
++                .accessibilityIdentifier("settings_mode_button")
++                .focused($focusedSidebarTarget, equals: .mode)
++                .onMoveCommand(perform: requestSideRailEntryOnLeft)
++
++                CloudLibrarySettingsActionButton(
++                    title: "Sign Out",
++                    systemImage: "rectangle.portrait.and.arrow.right",
++                    destructive: true,
++                    action: onSignOut
++                )
++                .focused($focusedSidebarTarget, equals: .signOut)
++                .onMoveCommand(perform: requestSideRailEntryOnLeft)
+             }
+-
+-            Spacer(minLength: 0)
+-
+-            CloudLibrarySettingsActionButton(
+-                title: isAdvancedMode ? "Switch to Basic" : "Switch to Advanced",
+-                systemImage: isAdvancedMode ? "sparkles" : "slider.horizontal.3"
+-            ) {
+-                isAdvancedMode.toggle()
+-            }
+-            .onMoveCommand(perform: requestSideRailEntryOnLeft)
+-
+-            CloudLibrarySettingsActionButton(
+-                title: "Sign Out",
+-                systemImage: "rectangle.portrait.and.arrow.right",
+-                destructive: true,
+-                action: onSignOut
+-            )
+-            .onMoveCommand(perform: requestSideRailEntryOnLeft)
++            .padding(.horizontal, 24)
++            .padding(.vertical, 22)
++            .defaultFocus($focusedSidebarTarget, .pane(selectedPane))
+         }
+-        .padding(.horizontal, 24)
+-        .padding(.vertical, 22)
++        .scrollIndicators(.hidden)
+         .frame(width: 420, alignment: .topLeading)
++        .focusSection()
+     }
+ 
+     var headerCard: some View {
+--- a/Apps/Stratix/Sources/Stratix/Features/CloudLibrary/Settings/CloudLibrarySettingsView.swift
++++ b/Apps/Stratix/Sources/Stratix/Features/CloudLibrary/Settings/CloudLibrarySettingsView.swift
+@@ -7,6 +7,12 @@
+ import StratixModels
+ 
+ struct CloudLibrarySettingsView: View {
++    enum SidebarFocusTarget: Hashable {
++        case pane(CloudLibrarySettingsPane)
++        case mode
++        case signOut
++    }
++
+     @Binding var selectedPane: CloudLibrarySettingsPane
+ 
+     let profileName: String
+@@ -27,7 +33,7 @@
+     @Environment(SettingsStore.self) var settingsStore
+     @Environment(\.dynamicTypeSize) var dynamicTypeSize
+     @SceneStorage("stratix.gamepass.settings.advanced_mode") var isAdvancedMode = false
+-    @FocusState var focusedPane: CloudLibrarySettingsPane?
++    @FocusState var focusedSidebarTarget: SidebarFocusTarget?
+     @State var exportTask: Task<Void, Never>?
+     @State var exportFeedback: String?
+     @State var isExportingPreviewDump = false
+@@ -49,6 +55,15 @@
+         }
+         .onChange(of: selectedPane) { _, newValue in
+             persistSelectedPane(newValue)
++        }
++        .onChange(of: focusedSidebarTarget) { previousTarget, target in
++            if case .pane(let pane)? = target {
++                if previousTarget == nil, pane != selectedPane {
++                    focusedSidebarTarget = .pane(selectedPane)
++                } else {
++                    selectedPane = pane
++                }
++            }
+         }
+         .onChange(of: isAdvancedMode) { _, _ in
+             syncPaneSelectionIfNeeded()
+@@ -92,6 +107,7 @@
+         }
+         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+         .scrollIndicators(.hidden)
++        .focusSection()
+     }
+ 
+     var paneHeader: some View {
+--- a/Apps/Stratix/Sources/Stratix/Integration/UITestHarness/ShellUITestHarnessView.swift
++++ b/Apps/Stratix/Sources/Stratix/Integration/UITestHarness/ShellUITestHarnessView.swift
+@@ -70,15 +70,16 @@
+     }
+ 
+     private var shellContentLeadingAdjustment: CGFloat {
+-        if utilityRoute != nil {
+-            return 0
+-        }
+-        switch primaryRoute {
+-        case .home, .consoles:
+-            return 0
+-        case .library, .search:
+-            return StratixTheme.Shell.browseRouteLeadingInset
+-        }
++        let route: CloudLibraryBrowseRoute = switch primaryRoute {
++        case .home: .home
++        case .library: .library
++        case .search: .search
++        case .consoles: .consoles
++        }
++        return CloudLibraryLayoutPolicy().shellContentLeadingAdjustment(
++            browseRoute: route,
++            utilityRoute: utilityRoute
++        )
+     }
+ 
+     private var shouldConsumeBackEvent: Bool {
+--- a/Apps/Stratix/Sources/Stratix/Models/GuidePaneModels.swift
++++ b/Apps/Stratix/Sources/Stratix/Models/GuidePaneModels.swift
+@@ -179,7 +179,7 @@
+         return segments.isEmpty ? nil : segments.joined(separator: " • ")
+     }
+ 
+-    private static let basicVisiblePanes: [GuideOverlayPane] = [.overview, .stream, .interface]
++    private static let basicVisiblePanes: [GuideOverlayPane] = [.overview, .stream, .controller, .interface]
+ 
+     /// Maps a visible guide pane onto the settings-definition scope that feeds its summary and rows.
+     private static func paneScope(for pane: GuideOverlayPane) -> GuideSettingDefinition.Scope? {
+--- a/Apps/Stratix/Sources/Stratix/Sections/GuidePaneSections.swift
++++ b/Apps/Stratix/Sources/Stratix/Sections/GuidePaneSections.swift
+@@ -212,6 +212,7 @@
+     var controllerSettings: some View {
+         GuideSectionCard(title: "Controller", subtitle: "Mappings and feel") {
+             VStack(alignment: .leading, spacing: 12) {
++                ControllerConnectionControls()
+                 GuideToggleRow(title: "Vibration / Rumble", subtitle: "Enable controller haptics", isOn: controllerBinding(\.vibrationEnabled), wiringTag: wiringTag(for: "controller_vibration"))
+                 GuideToggleRow(title: "Swap A / B Buttons", subtitle: "Alternative confirm/cancel layout", isOn: controllerBinding(\.swapABButtons), wiringTag: wiringTag(for: "controller_swap_ab"))
+                 GuideToggleRow(title: "Invert Y Axis", subtitle: "Camera look inversion", isOn: controllerBinding(\.invertYAxis), wiringTag: wiringTag(for: "controller_invert_y"))
+--- a/Apps/Stratix/Sources/Stratix/Shared/Components/StratixBranding.swift
++++ b/Apps/Stratix/Sources/Stratix/Shared/Components/StratixBranding.swift
+@@ -9,7 +9,7 @@
+ 
+     var body: some View {
+         VStack(spacing: 10) {
+-            Text("STRATIX")
++            Text("CloudPlay")
+                 .font(.system(size: 84, weight: .black, design: .rounded))
+                 .italic()
+                 .tracking(3)
+@@ -34,14 +34,38 @@
+ struct StratixAppIcon: View {
+     var body: some View {
+         RoundedRectangle(cornerRadius: 28, style: .continuous)
+-            .fill(StratixTheme.Colors.focusTint)
+-            .overlay(
+-                StratixWordmark(color: .black)
+-                    .scaleEffect(0.24)
++            .fill(
++                LinearGradient(
++                    colors: [Color(red: 0.08, green: 0.16, blue: 0.19), Color(red: 0.02, green: 0.06, blue: 0.08)],
++                    startPoint: .topLeading,
++                    endPoint: .bottomTrailing
++                )
+             )
++            .overlay {
++                VStack(spacing: 5) {
++                    ZStack {
++                        Image(systemName: "cloud.fill")
++                            .font(.system(size: 82, weight: .medium))
++                            .foregroundStyle(StratixTheme.Colors.focusTint)
++                            .offset(y: -5)
++
++                        Image(systemName: "gamecontroller.fill")
++                            .font(.system(size: 44, weight: .semibold))
++                            .foregroundStyle(Color(red: 0.04, green: 0.10, blue: 0.11))
++                            .offset(y: 13)
++                    }
++                    .frame(height: 94)
++
++                    Text("CloudPlay")
++                        .font(.system(size: 25, weight: .black, design: .rounded))
++                        .foregroundStyle(.white)
++                        .minimumScaleFactor(0.8)
++                }
++                .padding(12)
++            }
+             .overlay(
+                 RoundedRectangle(cornerRadius: 28, style: .continuous)
+-                    .stroke(Color.black.opacity(0.2), lineWidth: 2)
++                    .stroke(StratixTheme.Colors.focusTint.opacity(0.55), lineWidth: 2)
+             )
+             .aspectRatio(1, contentMode: .fit)
+     }
+--- a/Apps/Stratix/Sources/Stratix/ViewState/CloudLibraryViewState.swift
++++ b/Apps/Stratix/Sources/Stratix/ViewState/CloudLibraryViewState.swift
+@@ -93,7 +93,7 @@
+         if isAdvanced {
+             return allCases
+         }
+-        return [.overview, .stream, .interface]
++        return [.overview, .stream, .controller, .interface]
+     }
+ }
+ 
+--- a/Apps/Stratix/Stratix.xcodeproj/project.pbxproj
++++ b/Apps/Stratix/Stratix.xcodeproj/project.pbxproj
+@@ -93,6 +93,7 @@
+ 		AA0001000000000000000030 /* CloudLibraryViewState.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0002000000000000000026 /* CloudLibraryViewState.swift */; };
+ 		AA0001000000000000000031 /* StreamGuideOverlayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0002000000000000000027 /* StreamGuideOverlayView.swift */; };
+ 		AA0001000000000000000032 /* StratixBranding.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0002000000000000000028 /* StratixBranding.swift */; };
++		D6B5C2A9E0834F718122B2F0 /* ControllerConnectionControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6B5C2A9E0834F718122B2F1 /* ControllerConnectionControls.swift */; };
+ 		AA0001000000000000000033 /* MetalVideoRenderer.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0002000000000000000029 /* MetalVideoRenderer.swift */; };
+ 		AA0001000000000000000034 /* CASShader.metal in Sources */ = {isa = PBXBuildFile; fileRef = AA0002000000000000000030 /* CASShader.metal */; };
+ 		AA0001000000000000000035 /* NavigationTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0002000000000000000036 /* NavigationTypes.swift */; };
+@@ -371,6 +372,7 @@
+ 		AA0002000000000000000026 /* CloudLibraryViewState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudLibraryViewState.swift; sourceTree = "<group>"; };
+ 		AA0002000000000000000027 /* StreamGuideOverlayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StreamGuideOverlayView.swift; sourceTree = "<group>"; };
+ 		AA0002000000000000000028 /* StratixBranding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StratixBranding.swift; sourceTree = "<group>"; };
++		D6B5C2A9E0834F718122B2F1 /* ControllerConnectionControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ControllerConnectionControls.swift; sourceTree = "<group>"; };
+ 		AA0002000000000000000029 /* MetalVideoRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetalVideoRenderer.swift; sourceTree = "<group>"; };
+ 		AA0002000000000000000030 /* CASShader.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = CASShader.metal; sourceTree = "<group>"; };
+ 		AA0002000000000000000035 /* RemoteArtworkView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RemoteArtworkView.swift; sourceTree = "<group>"; };
+@@ -907,6 +909,7 @@
+ 				AA0002000000000000000022 /* SideRailNavigationView.swift */,
+ 				AA0002000000000000000023 /* ChipGroupView.swift */,
+ 				AA0002000000000000000028 /* StratixBranding.swift */,
++				D6B5C2A9E0834F718122B2F1 /* ControllerConnectionControls.swift */,
+ 				A30000000000000000000014 /* AmbientBackground.swift */,
+ 				A30000000000000000000013 /* CachedRemoteImage.swift */,
+ 				AA0002000000000000000035 /* RemoteArtworkView.swift */,
+@@ -1628,6 +1631,7 @@
+ 				A30000000000000000000002 /* RemoteImagePipeline.swift in Sources */,
+ 				A30000000000000000000001 /* StratixDesignTokens.swift in Sources */,
+ 				AA0001000000000000000032 /* StratixBranding.swift in Sources */,
++				D6B5C2A9E0834F718122B2F0 /* ControllerConnectionControls.swift in Sources */,
+ 				AA0001000000000000000033 /* MetalVideoRenderer.swift in Sources */,
+ 				AA0001000000000000000034 /* CASShader.metal in Sources */,
+ 				AA0001000000000000000041 /* CloudLibrarySearchScreen.swift in Sources */,
+--- a/Apps/Stratix/Stratix/Info.plist
++++ b/Apps/Stratix/Stratix/Info.plist
+@@ -7,7 +7,7 @@
+ 	<key>CFBundleDevelopmentRegion</key>
+ 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+ 	<key>CFBundleDisplayName</key>
+-	<string></string>
++	<string>CloudPlay</string>
+ 	<key>CFBundleExecutable</key>
+ 	<string>$(EXECUTABLE_NAME)</string>
+ 	<key>CFBundleIdentifier</key>
+@@ -21,7 +21,7 @@
+ 	<key>CFBundleShortVersionString</key>
+ 	<string>1.0</string>
+ 	<key>CFBundleVersion</key>
+-	<string>1</string>
++	<string>5</string>
+ 	<key>GCSupportsGameMode</key>
+ 	<true/>
+ 	<key>LSApplicationCategoryType</key>
+--- a/Apps/Stratix/Tests/StratixTests/CloudLibrary/CloudLibraryLayoutPolicyTests.swift
++++ b/Apps/Stratix/Tests/StratixTests/CloudLibrary/CloudLibraryLayoutPolicyTests.swift
+@@ -55,7 +55,7 @@
+         )
+     }
+ 
+-    func testUtilityAndConsoleRoutesOverrideBrowseSpacingToZero() {
++    func testUtilityAndConsoleRoutesReserveSpaceForTheCollapsedRail() {
+         let policy = CloudLibraryLayoutPolicy()
+ 
+         XCTAssertEqual(
+@@ -68,7 +68,11 @@
+         )
+         XCTAssertEqual(
+             policy.shellContentLeadingAdjustment(browseRoute: .library, utilityRoute: .settings),
+-            0
++            StratixTheme.Shell.browseRouteLeadingInset
++        )
++        XCTAssertEqual(
++            policy.shellContentLeadingAdjustment(browseRoute: .home, utilityRoute: .profile),
++            StratixTheme.Shell.browseRouteLeadingInset
+         )
+         XCTAssertEqual(
+             policy.shellContentHorizontalPadding(browseRoute: .consoles, utilityRoute: nil),
+@@ -80,7 +84,7 @@
+         )
+         XCTAssertEqual(
+             policy.shellContentLeadingAdjustment(browseRoute: .consoles, utilityRoute: nil),
+-            0
++            StratixTheme.Shell.browseRouteLeadingInset
+         )
+     }
+ }
+--- a/Apps/Stratix/Tests/StratixTests/CloudLibrary/CloudLibrarySettingsPaneTests.swift
++++ b/Apps/Stratix/Tests/StratixTests/CloudLibrary/CloudLibrarySettingsPaneTests.swift
+@@ -25,11 +25,23 @@
+         XCTAssertEqual(
+             CloudLibrarySettingsBindings.resolvedPane(
+                 currentPane: .diagnostics,
+-                storedRawValue: CloudLibrarySettingsPane.controller.rawValue,
++                storedRawValue: CloudLibrarySettingsPane.videoAudio.rawValue,
+                 isAdvancedMode: false,
+                 restoreStoredSelection: true
+             ),
+             .overview
+         )
+     }
++
++    func testResolvedPane_restoresControllerPaneInBasicMode() {
++        XCTAssertEqual(
++            CloudLibrarySettingsBindings.resolvedPane(
++                currentPane: .overview,
++                storedRawValue: CloudLibrarySettingsPane.controller.rawValue,
++                isAdvancedMode: false,
++                restoreStoredSelection: true
++            ),
++            .controller
++        )
++    }
+ }
+--- a/Apps/Stratix/Tests/StratixTests/Streaming/StreamGuideOverlayStateTests.swift
++++ b/Apps/Stratix/Tests/StratixTests/Streaming/StreamGuideOverlayStateTests.swift
+@@ -10,9 +10,9 @@
+ @Suite
+ struct StreamGuideOverlayStateTests {
+     @Test
+-    func basicModeOnlyShowsOverviewStreamAndInterfacePanes() {
++    func basicModeShowsOverviewStreamControllerAndInterfacePanes() {
+         #expect(
+-            StreamGuideOverlayState.visiblePanes(for: .basic) == [.overview, .stream, .interface]
++            StreamGuideOverlayState.visiblePanes(for: .basic) == [.overview, .stream, .controller, .interface]
+         )
+         #expect(
+             StreamGuideOverlayState.visiblePanes(for: .advanced) == GuideOverlayPane.allCases
+--- a/Apps/Stratix/Tests/StratixUITests/Shell/ShellCheckpointNavigationUITests.swift
++++ b/Apps/Stratix/Tests/StratixUITests/Shell/ShellCheckpointNavigationUITests.swift
+@@ -34,7 +34,7 @@
+             "App window must appear before testing destination switches"
+         )
+ 
+-        let isOnAuthScreen = app.staticTexts["STRATIX"].exists
++        let isOnAuthScreen = app.staticTexts["CloudPlay"].exists
+             || app.buttons.matching(identifier: "sign_in").firstMatch.exists
+ 
+         if isOnAuthScreen {
+--- a/Apps/Stratix/Tests/StratixUITests/Shell/ShellCheckpointRouteBehaviorUITests.swift
++++ b/Apps/Stratix/Tests/StratixUITests/Shell/ShellCheckpointRouteBehaviorUITests.swift
+@@ -141,6 +141,115 @@
+     }
+ 
+     @MainActor
++    func testControllerConnectionIsAvailableInBasicSettings() {
++        XCUIRemote.shared.press(.playPause)
++        XCTAssertTrue(routeRoot("route_settings_root", in: app).waitForExistence(timeout: 5))
++
++        let controllerPane = app.buttons["settings_category_controller"]
++        XCTAssertTrue(controllerPane.exists, "Basic settings should include Controller")
++        for _ in 0..<4 where !controllerPane.hasFocus {
++            XCUIRemote.shared.press(.down)
++        }
++        XCTAssertTrue(controllerPane.hasFocus, "Controller settings should be reachable with the remote")
++        XCTAssertEqual(controllerPane.value as? String, "selected", "Moving to Controller should update the selected category")
++        XCUIRemote.shared.press(.select)
++
++        let connect = app.buttons["controller_connect_button"]
++        XCTAssertTrue(connect.waitForExistence(timeout: 5))
++        XCTAssertTrue(connect.isEnabled)
++        XCTAssertTrue(app.staticTexts["controller_pairing_instructions"].label.contains("Remotes and Devices"))
++        XCUIRemote.shared.press(.right)
++        let screenshot = XCTAttachment(screenshot: app.screenshot())
++        screenshot.name = "Controller connection focus"
++        screenshot.lifetime = .keepAlways
++        add(screenshot)
++        XCTAssertTrue(connect.hasFocus, "Right from Controller should reach Connect Controller")
++        XCUIRemote.shared.press(.select)
++        XCTAssertTrue(app.staticTexts["Searching for a controller…"].waitForExistence(timeout: 3))
++        XCUIRemote.shared.press(.select)
++        XCTAssertTrue(connect.label.contains("Connect Controller"), "Select should stop discovery")
++        XCUIRemote.shared.press(.down)
++        let rumble = app.switches["Vibration / Rumble"]
++        XCTAssertTrue(rumble.hasFocus, "Down from Connect should reach the first controller setting")
++        let previousValue = rumble.value as? String
++        XCUIRemote.shared.press(.select)
++        XCTAssertNotEqual(rumble.value as? String, previousValue, "Select should toggle the controller setting")
++        XCUIRemote.shared.press(.select)
++        XCUIRemote.shared.press(.up)
++        XCTAssertTrue(connect.hasFocus)
++        XCUIRemote.shared.press(.left)
++        let returnedToCategory = XCTNSPredicateExpectation(
++            predicate: NSPredicate(format: "hasFocus == YES"),
++            object: controllerPane
++        )
++        XCTAssertEqual(
++            XCTWaiter.wait(for: [returnedToCategory], timeout: 3),
++            .completed,
++            "Left from Connect should return to the selected settings category"
++        )
++        XCTAssertNil(focusedSideRailNav(in: app), "Returning to the settings sidebar must not open the main rail")
++    }
++
++    @MainActor
++    func testSettingsCategoriesAndConsolesRemainNavigable() {
++        XCUIRemote.shared.press(.playPause)
++        XCTAssertTrue(routeRoot("route_settings_root", in: app).waitForExistence(timeout: 5))
++        let mode = app.buttons["settings_mode_button"]
++        if mode.label.contains("Switch to Basic") {
++            for _ in 0..<10 where !mode.hasFocus {
++                XCUIRemote.shared.press(.down)
++            }
++            XCTAssertTrue(mode.hasFocus)
++            XCUIRemote.shared.press(.select)
++        }
++
++        let overview = app.buttons["settings_category_overview"]
++        for _ in 0..<12 where !overview.hasFocus {
++            XCUIRemote.shared.press(.up)
++        }
++        XCTAssertTrue(overview.hasFocus)
++        let window = app.windows.firstMatch.frame.insetBy(dx: -1, dy: -1)
++        for category in ["overview", "stream", "controller", "interface"] {
++            let button = app.buttons["settings_category_\(category)"]
++            XCTAssertTrue(button.hasFocus)
++            XCTAssertEqual(button.value as? String, "selected", "Focus should select \(category)")
++            XCTAssertTrue(window.contains(button.frame), "Selected category should be fully on screen")
++            XCTAssertGreaterThan(button.frame.minX, app.buttons["side_rail_nav_home"].frame.maxX + 12, "Settings must not overlap the main navigation rail")
++            let screenshot = XCTAttachment(screenshot: app.screenshot())
++            screenshot.name = "Settings \(category)"
++            screenshot.lifetime = .keepAlways
++            add(screenshot)
++            XCUIRemote.shared.press(.down)
++        }
++        XCTAssertTrue(mode.hasFocus)
++        XCUIRemote.shared.press(.select)
++        let diagnostics = app.buttons["settings_category_diagnostics"]
++        XCUIRemote.shared.press(.up)
++        XCTAssertTrue(diagnostics.hasFocus)
++        XCTAssertEqual(diagnostics.value as? String, "selected")
++        XCTAssertTrue(window.contains(diagnostics.frame), "Advanced categories should scroll fully into view")
++        let screenshot = XCTAttachment(screenshot: app.screenshot())
++        screenshot.name = "Advanced settings"
++        screenshot.lifetime = .keepAlways
++        add(screenshot)
++
++        XCUIRemote.shared.press(.down)
++        XCTAssertTrue(mode.hasFocus)
++        XCUIRemote.shared.press(.select)
++        XCUIRemote.shared.press(.menu)
++        selectSideRailNav("side_rail_nav_consoles", in: app)
++        XCTAssertTrue(routeRoot("route_consoles_root", in: app).waitForExistence(timeout: 5))
++        XCTAssertEqual(selectedSideRailNavID(in: app), "side_rail_nav_consoles")
++        XCTAssertGreaterThan(routeRoot("route_consoles_root", in: app).frame.minX, app.buttons["side_rail_nav_consoles"].frame.maxX + 12, "Console content must not overlap the main navigation rail")
++        let consolesScreenshot = XCTAttachment(screenshot: app.screenshot())
++        consolesScreenshot.name = "Consoles selection"
++        consolesScreenshot.lifetime = .keepAlways
++        add(consolesScreenshot)
++        XCUIRemote.shared.press(.menu)
++        XCTAssertTrue(routeRoot("route_home_root", in: app).waitForExistence(timeout: 5))
++    }
++
++    @MainActor
+     func testSearchRouteDoesNotAutoFocusGridTileOnEntry() throws {
+         let smokeApp = try relaunchForRealDataSmoke()
+         XCTAssertTrue(smokeApp.windows.firstMatch.waitForExistence(timeout: 12), "Game Pass app window must load")
+--- a/Packages/StratixCore/Sources/StratixCore/SessionController.swift
++++ b/Packages/StratixCore/Sources/StratixCore/SessionController.swift
+@@ -69,10 +69,6 @@
+     case streamRefresh
+ }
+ 
+-private enum SessionTaskID {
+-    static let tokenRefresh = "tokenRefresh"
+-}
+-
+ private enum SessionControllerError: Error {
+     case unauthenticated
+ }
+@@ -89,13 +85,18 @@
+     public private(set) var authState: SessionAuthState = .unknown
+     public private(set) var lastAuthError: String?
+     public private(set) var xcloudRegions: [LoginRegion] = []
+-
+-    let taskRegistry = TaskRegistry()
++    public private(set) var isSigningOut = false
++
++    @ObservationIgnored private var initialAuthTask: Task<Void, Never>?
++    @ObservationIgnored private var tokenRefresh: Task<StreamTokens, Error>?
++    @ObservationIgnored private var cloudConnectToken: Task<String, Error>?
++    @ObservationIgnored private var sessionGeneration = 0
+     private weak var eventSink: (any SessionControllerEventSink)?
+     private let defaults: UserDefaults
+     private let authClient: any SessionAuthServing
+     private let logger = GLogger(category: .auth)
+     private let xcloudRegionsDefaultsKey = "stratix.stream.xcloudRegions"
++    private let pendingCredentialRemovalKey = "stratix.auth.pendingCredentialRemoval"
+     private var lastTokenRefreshAttemptAt: Date?
+ 
+     /// Creates the session controller with overridable defaults and auth client dependencies.
+@@ -114,18 +115,41 @@
+ 
+     /// Restores cached auth state on boot or falls back to a refresh-token sign-in flow.
+     public func onAppear() async {
+-        if let tokens = await authClient.restoreStreamTokens() {
+-            await applyTokens(tokens, mode: .full)
+-            await refreshStreamTokensInBackground(reason: "startup_cached_tokens", minimumInterval: 0)
++        guard case .unknown = authState, initialAuthTask == nil, !isSigningOut else { return }
++        if defaults.bool(forKey: pendingCredentialRemovalKey) {
++            await signOut()
+             return
+         }
+ 
++        let task = Task {
++            defer { initialAuthTask = nil }
++            await restoreOrRefreshOnStartup()
++        }
++        initialAuthTask = task
++        await withTaskCancellationHandler {
++            await task.value
++        } onCancel: {
++            task.cancel()
++        }
++    }
++
++    private func restoreOrRefreshOnStartup() async {
+         do {
++            let cachedTokens = await authClient.restoreStreamTokens()
++            try Task.checkCancellation()
++            if let cachedTokens {
++                await applyTokens(cachedTokens, mode: .full)
++                try Task.checkCancellation()
++                await refreshStreamTokensInBackground(reason: "startup_cached_tokens", minimumInterval: 0)
++                return
++            }
+             logger.info("No cached stream tokens — attempting refresh token flow…")
+             let tokens = try await authClient.refreshStreamTokens()
++            try Task.checkCancellation()
+             await applyTokens(tokens, mode: .full)
+             logger.info("Silently re-authenticated via refresh token.")
+         } catch {
++            guard !Task.isCancelled else { return }
+             logger.info("Refresh token unavailable or expired — user must sign in.")
+             authState = .unauthenticated
+         }
+@@ -133,10 +157,35 @@
+ 
+     /// Starts the interactive device-code sign-in flow and applies the resulting tokens.
+     public func beginSignIn() async {
++        guard initialAuthTask == nil, !isSigningOut else { return }
++        switch authState {
++        case .unknown, .unauthenticated: break
++        case .authenticating, .authenticated: return
++        }
++
++        let task = Task {
++            defer { initialAuthTask = nil }
++            await performSignIn()
++        }
++        initialAuthTask = task
++        await withTaskCancellationHandler {
++            await task.value
++        } onCancel: {
++            task.cancel()
++        }
++    }
++
++    private func performSignIn() async {
+         lastAuthError = nil
++        if defaults.bool(forKey: pendingCredentialRemovalKey) {
++            await removeSavedCredentials()
++            guard !defaults.bool(forKey: pendingCredentialRemovalKey), !Task.isCancelled else { return }
++        }
+         do {
++            try Task.checkCancellation()
+             logger.info("Requesting device code…")
+             let deviceCodeInfo = try await authClient.requestDeviceCode()
++            try Task.checkCancellation()
+             authState = .authenticating(deviceCodeInfo)
+             logger.info("Device code obtained — polling for MSA token…")
+ 
+@@ -144,38 +193,68 @@
+                 deviceCode: deviceCodeInfo.deviceCode,
+                 interval: deviceCodeInfo.interval
+             )
++            try Task.checkCancellation()
+             logger.info("MSA token received — exchanging for stream tokens…")
+ 
+             let tokens = try await authClient.exchangeForStreamTokens(msaAccessToken: msaToken)
++            try Task.checkCancellation()
+             await applyTokens(tokens, mode: .full)
+             logger.info("Authentication complete. xhome host: \(tokens.xhomeHost)")
+         } catch {
++            guard !Task.isCancelled else { return }
+             logger.error("Auth failed: \(error.localizedDescription)")
+             lastAuthError = error.localizedDescription
+             authState = .unauthenticated
+         }
+     }
+ 
+-    /// Clears auth state, cancels outstanding token work, and notifies the app coordinator.
++    /// Signs out on this device without revoking the app's Microsoft authorization.
+     public func signOut() async {
+-        try? await authClient.signOut()
+-        await taskRegistry.cancelAll()
++        guard !isSigningOut else { return }
++        isSigningOut = true
++        defer { isSigningOut = false }
++        sessionGeneration += 1
++        defaults.set(true, forKey: pendingCredentialRemovalKey)
+         lastTokenRefreshAttemptAt = nil
+         authState = .unauthenticated
+         lastAuthError = nil
+         clearCachedRegions()
++
++        // A cancelled exchange can still finish a Keychain write. Drain all writers before deleting credentials.
++        let auth = initialAuthTask
++        let refresh = tokenRefresh
++        let connect = cloudConnectToken
++        auth?.cancel()
++        refresh?.cancel()
++        connect?.cancel()
++        await auth?.value
++        _ = await refresh?.result
++        _ = await connect?.result
++
++        await removeSavedCredentials()
+         await eventSink?.handleSessionDidSignOutFromController()
++    }
++
++    private func removeSavedCredentials() async {
++        do {
++            try await authClient.signOut()
++            defaults.removeObject(forKey: pendingCredentialRemovalKey)
++        } catch {
++            logger.error("Could not remove saved credentials: \(error.localizedDescription)")
++            lastAuthError = "Could not remove saved credentials. Select Sign In to retry removing them before continuing."
++        }
+     }
+ 
+     /// Refreshes stream tokens opportunistically while respecting throttling and in-flight work.
+     public func refreshStreamTokensInBackground(reason: String, minimumInterval: TimeInterval) async {
++        guard case .authenticated = authState, !isSigningOut else { return }
+         if let lastAttempt = lastTokenRefreshAttemptAt,
+            Date().timeIntervalSince(lastAttempt) < minimumInterval {
+             logger.info("Token refresh skipped (\(reason)): throttled")
+             return
+         }
+ 
+-        let (_, inserted) = await tokenRefreshTask(reason: reason)
++        let (_, inserted) = tokenRefreshTask(reason: reason)
+ 
+         guard inserted else {
+             logger.info("Token refresh skipped (\(reason)): request already in flight")
+@@ -187,23 +266,20 @@
+ 
+     /// Returns refreshed stream tokens, joining an existing refresh task when one is already running.
+     func refreshStreamTokens(logContext: String? = nil) async throws -> StreamTokens {
+-        guard case .authenticated = authState else {
++        guard case .authenticated = authState, !isSigningOut else {
+             throw SessionControllerError.unauthenticated
+         }
++        let generation = sessionGeneration
+         let reason = logContext ?? "interactive"
+-        let (task, inserted) = await tokenRefreshTask(reason: reason)
++        let (task, inserted) = tokenRefreshTask(reason: reason)
+         if inserted {
+             lastTokenRefreshAttemptAt = Date()
+         } else if let logContext {
+             logger.info("Joining in-flight stream token refresh (\(logContext))")
+         }
+-        let refreshResult = await task.value
+-        switch refreshResult {
+-        case .success(let refreshedTokens):
+-            return refreshedTokens
+-        case .failure(let error):
+-            throw error
+-        }
++        let refreshedTokens = try await task.value
++        guard generation == sessionGeneration else { throw SessionControllerError.unauthenticated }
++        return refreshedTokens
+     }
+ 
+     /// Returns Xbox web credentials, refreshing tokens first when the cached bundle lacks them.
+@@ -233,8 +309,28 @@
+     }
+ 
+     /// Fetches the long-lived token needed by the xCloud `/connect` flow.
+-    func fetchLPTForCloudConnect() async throws -> String {
+-        try await authClient.fetchLPTForCloudConnect()
++    private func fetchLPTForCloudConnect() async throws -> String {
++        guard case .authenticated = authState, !isSigningOut else {
++            throw SessionControllerError.unauthenticated
++        }
++
++        let generation = sessionGeneration
++        let task: Task<String, Error>
++        if let existing = cloudConnectToken {
++            task = existing
++        } else {
++            task = Task {
++                defer { cloudConnectToken = nil }
++                try Task.checkCancellation()
++                let token = try await authClient.fetchLPTForCloudConnect()
++                try Task.checkCancellation()
++                return token
++            }
++            cloudConnectToken = task
++        }
++        let token = try await task.value
++        guard generation == sessionGeneration else { throw SessionControllerError.unauthenticated }
++        return token
+     }
+ 
+     /// Refreshes stream tokens and fetches the connect user token for a cloud-stream launch.
+@@ -242,12 +338,14 @@
+         guard case .authenticated = authState else {
+             throw SessionControllerError.unauthenticated
+         }
++        let generation = sessionGeneration
+ 
+         logger.info("Refreshing stream tokens before cloud stream…")
+         let refreshedTokens = try await refreshStreamTokens(logContext: logContext)
+         logger.info("Stream tokens refreshed successfully.")
+         logger.info("Fetching LPT for xCloud /connect...")
+         let connectUserToken = try await fetchLPTForCloudConnect()
++        guard generation == sessionGeneration else { throw SessionControllerError.unauthenticated }
+         logger.info("LPT obtained for /connect auth step.")
+         return CloudConnectAuth(tokens: refreshedTokens, userToken: connectUserToken)
+     }
+@@ -259,6 +357,7 @@
+ 
+     /// Applies a coordinator-provided token bundle using the requested propagation mode.
+     func applyTokensFromCoordinator(_ tokens: StreamTokens, mode: SessionTokenApplyMode) async {
++        guard !isSigningOut else { return }
+         await applyTokens(tokens, mode: mode)
+     }
+ 
+@@ -288,44 +387,30 @@
+ 
+     private func tokenRefreshTask(
+         reason: String
+-    ) async -> (task: Task<Result<StreamTokens, Error>, Never>, inserted: Bool) {
+-        let registry = taskRegistry
+-        return await taskRegistry.taskOrRegister(id: SessionTaskID.tokenRefresh) {
+-            Task { [weak self, registry] in
+-                guard let self else {
+-                    await registry.remove(id: SessionTaskID.tokenRefresh)
+-                    return .failure(SessionControllerError.unauthenticated)
++    ) -> (task: Task<StreamTokens, Error>, inserted: Bool) {
++        if let tokenRefresh {
++            return (tokenRefresh, false)
++        }
++
++        let task = Task {
++            defer { tokenRefresh = nil }
++            try Task.checkCancellation()
++            logger.info("Refreshing stream tokens (\(reason))")
++            do {
++                let refreshedTokens = try await authClient.refreshStreamTokens()
++                try Task.checkCancellation()
++                await applyTokens(refreshedTokens, mode: .streamRefresh)
++                logger.info("Stream token refresh complete (\(reason))")
++                return refreshedTokens
++            } catch {
++                if !Task.isCancelled {
++                    logger.warning("Stream token refresh failed (\(reason)): \(error.localizedDescription)")
+                 }
+-                guard await MainActor.run(body: {
+-                    if case .authenticated = self.authState {
+-                        return true
+-                    }
+-                    return false
+-                }) else {
+-                    await registry.remove(id: SessionTaskID.tokenRefresh)
+-                    return .failure(SessionControllerError.unauthenticated)
+-                }
+-
+-                do {
+-                    await MainActor.run {
+-                        self.logger.info("Refreshing stream tokens (\(reason))")
+-                    }
+-                    let refreshedTokens = try await self.authClient.refreshStreamTokens()
+-                    await self.applyTokens(refreshedTokens, mode: .streamRefresh)
+-                    await MainActor.run {
+-                        self.logger.info("Stream token refresh complete (\(reason))")
+-                    }
+-                    await registry.remove(id: SessionTaskID.tokenRefresh)
+-                    return .success(refreshedTokens)
+-                } catch {
+-                    await MainActor.run {
+-                        self.logger.warning("Stream token refresh failed (\(reason)): \(error.localizedDescription)")
+-                    }
+-                    await registry.remove(id: SessionTaskID.tokenRefresh)
+-                    return .failure(error)
+-                }
++                throw error
+             }
+         }
++        tokenRefresh = task
++        return (task, true)
+     }
+ 
+     private func updateXCloudRegions(with tokens: StreamTokens) {
+--- a/Packages/StratixCore/Tests/StratixCoreTests/SessionControllerTests.swift
++++ b/Packages/StratixCore/Tests/StratixCoreTests/SessionControllerTests.swift
+@@ -108,6 +108,48 @@
+         #expect(controller.xcloudRegions.isEmpty)
+         #expect(defaults.data(forKey: "stratix.stream.xcloudRegions") == nil)
+         #expect(await stub.signOutCallCount == 1)
++    }
++
++    @Test(.timeLimit(.minutes(1)))
++    func signOut_waitsForCancelledRefreshBeforeRemovingCredentials() async {
++        let defaults = makeDefaults(suiteName: #function)
++        let stub = SessionAuthClientStub()
++        await stub.pauseRefreshUntilCancelled()
++        await stub.setRefreshResult(.success(makeTokens(
++            xcloudRegions: [LoginRegion(name: "eus", baseUri: "https://eus.example.com", isDefault: true)]
++        )))
++        let controller = SessionController(defaults: defaults, authClient: stub)
++
++        await controller.applyTokensFromCoordinator(makeTokens(), mode: .full)
++        await controller.refreshStreamTokensInBackground(reason: "test", minimumInterval: 0)
++        await stub.waitForPausedRefresh()
++        await controller.signOut()
++
++        #expect(await stub.signOutCallCount == 1)
++        #expect(await stub.didDrainRefreshBeforeSignOut)
++        #expect(isUnauthenticated(controller.authState))
++        #expect(controller.xcloudRegions.isEmpty)
++    }
++
++    @Test
++    func onAppear_doesNotRestoreCredentialsAfterFailedSignOut() async {
++        let defaults = makeDefaults(suiteName: #function)
++        let stub = SessionAuthClientStub()
++        await stub.setRestoreTokens(makeTokens())
++        await stub.setSignOutError(StubError.expected)
++        let controller = SessionController(defaults: defaults, authClient: stub)
++        await controller.applyTokensFromCoordinator(makeTokens(), mode: .full)
++        await controller.signOut()
++
++        #expect(controller.lastAuthError != nil)
++        let relaunched = SessionController(defaults: defaults, authClient: stub)
++        await relaunched.onAppear()
++
++        #expect(isUnauthenticated(relaunched.authState))
++        #expect(relaunched.lastAuthError != nil)
++        #expect(await stub.signOutCallCount == 2)
++        #expect(await stub.restoreCallCount == 0)
++        #expect(await stub.refreshCallCount == 0)
+     }
+ 
+     @Test
+@@ -280,10 +322,17 @@
+     var pollForMSATokenResult: Result<String, Error> = .failure(StubError.expected)
+     var exchangeResult: Result<StreamTokens, Error> = .failure(StubError.expected)
+     var fetchLPTResult: Result<String, Error> = .failure(StubError.expected)
++    var signOutError: StubError?
+     var refreshDelayNanoseconds: UInt64 = 0
++    var restoreCallCount = 0
+     var refreshCallCount = 0
+     var fetchLPTCallCount = 0
+     var signOutCallCount = 0
++    private var pausesRefresh = false
++    private var refreshDidFinish = false
++    private var refreshGate: CheckedContinuation<Void, Never>?
++    private var refreshStarted: CheckedContinuation<Void, Never>?
++    private(set) var didDrainRefreshBeforeSignOut = false
+ 
+     func setRestoreTokens(_ value: StreamTokens?) {
+         restoreTokens = value
+@@ -313,12 +362,38 @@
+         refreshDelayNanoseconds = value
+     }
+ 
++    func setSignOutError(_ error: StubError) {
++        signOutError = error
++    }
++
++    func pauseRefreshUntilCancelled() {
++        pausesRefresh = true
++    }
++
++    func waitForPausedRefresh() async {
++        guard refreshGate == nil else { return }
++        await withCheckedContinuation { refreshStarted = $0 }
++    }
++
+     func restoreStreamTokens() async -> StreamTokens? {
+-        restoreTokens
++        restoreCallCount += 1
++        return restoreTokens
+     }
+ 
+     func refreshStreamTokens() async throws -> StreamTokens {
+         refreshCallCount += 1
++        defer { refreshDidFinish = true }
++        if pausesRefresh {
++            await withTaskCancellationHandler {
++                await withCheckedContinuation {
++                    refreshGate = $0
++                    refreshStarted?.resume()
++                    refreshStarted = nil
++                }
++            } onCancel: {
++                Task { await self.finishPausedRefresh() }
++            }
++        }
+         if refreshDelayNanoseconds > 0 {
+             try? await Task.sleep(nanoseconds: refreshDelayNanoseconds)
+         }
+@@ -342,8 +417,16 @@
+         return try fetchLPTResult.get()
+     }
+ 
+-    func signOut() async {
++    func signOut() async throws {
+         signOutCallCount += 1
++        didDrainRefreshBeforeSignOut = refreshDidFinish
++        if let signOutError { throw signOutError }
++        restoreTokens = nil
++    }
++
++    private func finishPausedRefresh() {
++        refreshGate?.resume()
++        refreshGate = nil
+     }
+ }
+ 
+--- a/Packages/XCloudAPI/Sources/XCloudAPI/Auth/MicrosoftAuthService.swift
++++ b/Packages/XCloudAPI/Sources/XCloudAPI/Auth/MicrosoftAuthService.swift
+@@ -46,12 +46,6 @@
+ /// Decodes Microsoft device-code polling errors such as authorization pending or expiry.
+ struct MSATokenErrorResponse: Decodable {
+     let error: String
+-    let errorDescription: String?
+-
+-    enum CodingKeys: String, CodingKey {
+-        case error
+-        case errorDescription = "error_description"
+-    }
+ }
+ 
+ /// Decodes the long-lived token response used for downstream Xbox token exchange.
+@@ -309,9 +303,8 @@
+         request.httpBody = body
+ 
+         let (responseData, response) = try await session.data(for: request)
+-        if let http = response as? HTTPURLResponse, http.statusCode != 200 {
+-            let responseBody = String(data: responseData, encoding: .utf8) ?? "<empty>"
+-            throw AuthError.invalidResponse("Device code request failed HTTP \(http.statusCode): \(responseBody)")
++        guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
++            throw AuthError.invalidResponse("Device code request failed (HTTP \((response as? HTTPURLResponse)?.statusCode ?? 0))")
+         }
+ 
+         let decoded = try JSONDecoder().decode(DeviceCodeResponse.self, from: responseData)
+@@ -379,8 +372,7 @@
+         }
+ 
+         guard httpResponse?.statusCode == 200 else {
+-            let responseBody = String(data: responseData, encoding: .utf8) ?? "<empty>"
+-            throw AuthError.invalidResponse("HTTP \(httpResponse?.statusCode ?? 0): \(responseBody)")
++            throw AuthError.invalidResponse("Device code exchange failed (HTTP \(httpResponse?.statusCode ?? 0))")
+         }
+ 
+         let tokenResponse = try JSONDecoder().decode(MSATokenResponse.self, from: responseData)
+@@ -432,12 +424,7 @@
+ 
+         let (responseData, response) = try await session.data(for: request)
+         guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
+-            let errorPayload = (try? JSONDecoder().decode(MSATokenErrorResponse.self, from: responseData))
+-                .map { "\($0.error): \($0.errorDescription ?? "")" }
+-            let responseBody = errorPayload?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false
+-                ? errorPayload!
+-                : (String(data: responseData, encoding: .utf8) ?? "<empty>")
+-            throw AuthError.tokenExchangeFailed("LPT HTTP \((response as? HTTPURLResponse)?.statusCode ?? 0): \(responseBody)")
++            throw AuthError.tokenExchangeFailed("LPT HTTP \((response as? HTTPURLResponse)?.statusCode ?? 0)")
+         }
+ 
+         let tokenResponse = try JSONDecoder().decode(LPTTokenResponse.self, from: responseData)
+@@ -468,8 +455,7 @@
+ 
+         let (responseData, response) = try await session.data(for: request)
+         guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
+-            let responseBody = String(data: responseData, encoding: .utf8) ?? "<empty>"
+-            throw AuthError.tokenExchangeFailed("Refresh HTTP \((response as? HTTPURLResponse)?.statusCode ?? 0): \(responseBody)")
++            throw AuthError.tokenExchangeFailed("Refresh HTTP \((response as? HTTPURLResponse)?.statusCode ?? 0)")
+         }
+ 
+         let tokenResponse = try JSONDecoder().decode(MSATokenResponse.self, from: responseData)
+@@ -551,8 +537,7 @@
+ 
+         let (data, response) = try await session.data(for: request)
+         guard let http = response as? HTTPURLResponse, http.statusCode == 200 else {
+-            let bodyStr = String(data: data, encoding: .utf8) ?? "<empty>"
+-            throw AuthError.tokenExchangeFailed("Stream token HTTP \((response as? HTTPURLResponse)?.statusCode ?? 0): \(bodyStr)")
++            throw AuthError.tokenExchangeFailed("Stream token HTTP \((response as? HTTPURLResponse)?.statusCode ?? 0)")
+         }
+         let loginResponse = try JSONDecoder().decode(GssvLoginResponse.self, from: data)
+         let resolvedHost = loginResponse.defaultRegionBaseURI ?? "https://\(host)"
+@@ -649,8 +634,7 @@
+         request.httpBody = try JSONEncoder().encode(body)
+         let (data, response) = try await session.data(for: request)
+         guard let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode) else {
+-            let bodyStr = String(data: data, encoding: .utf8) ?? "<binary>"
+-            throw AuthError.tokenExchangeFailed("HTTP \((response as? HTTPURLResponse)?.statusCode ?? 0): \(bodyStr)")
++            throw AuthError.tokenExchangeFailed("Xbox token HTTP \((response as? HTTPURLResponse)?.statusCode ?? 0)")
+         }
+         return try JSONDecoder().decode(responseType, from: data)
+     }
+--- a/Packages/XCloudAPI/Sources/XCloudAPI/Auth/TokenStore.swift
++++ b/Packages/XCloudAPI/Sources/XCloudAPI/Auth/TokenStore.swift
+@@ -176,11 +176,15 @@
+ 
+     /// Removes all persisted auth and stream tokens from the Keychain.
+     public func clearAll() throws {
+-        for key in Self.allKeys {
+-            delete(key: key)
+-        }
+-        for key in Self.legacyKeys {
+-            delete(key: key)
++        var failure: OSStatus?
++        for key in Self.allKeys + Self.legacyKeys {
++            let status = delete(key: key)
++            if status != errSecSuccess, status != errSecItemNotFound, failure == nil {
++                failure = status
++            }
++        }
++        if let failure {
++            throw AuthError.networkError("Keychain removal failed: \(failure)")
+         }
+     }
+ 
+@@ -240,11 +244,12 @@
+         return String(data: data, encoding: .utf8)
+     }
+ 
+-    private func delete(key: String) {
++    @discardableResult
++    private func delete(key: String) -> OSStatus {
+         let query: [CFString: Any] = [
+             kSecClass: kSecClassGenericPassword,
+             kSecAttrAccount: key
+         ]
+-        SecItemDelete(query as CFDictionary)
++        return SecItemDelete(query as CFDictionary)
+     }
+ }
+--- a/Packages/XCloudAPI/Tests/XCloudAPITests/MicrosoftAuthServiceTests.swift
++++ b/Packages/XCloudAPI/Tests/XCloudAPITests/MicrosoftAuthServiceTests.swift
+@@ -62,11 +62,11 @@
+         #expect(capture.body.contains("PURPOSE_XBOX_CLOUD_CONSOLE_TRANSFER_TOKEN"))
+     }
+ 
+-    @Test func fetchLPT_surfacesHttpErrors() async {
++    @Test func fetchLPT_surfacesHttpStatusWithoutResponseBody() async {
+         let service = makeAuthService { _ in
+             .json(statusCode: 400, body: [
+                 "error": "invalid_grant",
+-                "error_description": "The refresh token is invalid."
++                "error_description": "An error containing sensitive details."
+             ])
+         }
+ 
+@@ -75,8 +75,7 @@
+             Issue.record("Expected fetchLPT to throw on HTTP 400")
+         } catch let error as AuthError {
+             if case .tokenExchangeFailed(let message) = error {
+-                #expect(message.contains("LPT HTTP 400"))
+-                #expect(message.contains("invalid_grant"))
++                #expect(message == "LPT HTTP 400")
+             } else {
+                 Issue.record("Expected tokenExchangeFailed, got \(error)")
+             }

@@ -1,0 +1,12 @@
+{
+  "repository": "https://github.com/nafields/stratix.git",
+  "revision": "59d804185192f0c0f618836aace9229b77ce48e4",
+  "license": "GPL-3.0; retain the upstream LICENSE, copyright notices and dependency licenses",
+  "workspace": "Stratix.xcworkspace",
+  "scheme": "Stratix",
+  "app_bundle": "Stratix.app",
+  "test_scheme": "Stratix-Debug",
+  "bundle_id": "org.example.cloudplay",
+  "build_architecture": "arm64",
+  "minimum_build_target": "27.1"
+}
