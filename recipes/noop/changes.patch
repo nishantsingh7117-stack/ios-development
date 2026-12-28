@@ -1,0 +1,310 @@
+--- a/Packages/StrandImport/Sources/StrandImport/RouteExporter.swift
++++ b/Packages/StrandImport/Sources/StrandImport/RouteExporter.swift
+@@ -1,7 +1,7 @@
+ import Foundation
+ 
+ /// Export a recorded GPS workout route to a standard interchange file (GPX 1.1 or FIT) — the sibling of
+-/// ``ActivityFileImporter`` and the byte-for-byte twin of the Kotlin `RouteExport`. Pure Swift + Foundation
++/// ``ActivityFileImporter`` and the Kotlin `RouteExport` for recorded routes. Pure Swift + Foundation
+ /// (no CoreLocation/UIKit), so it lives in this package, unit-tests without an app, and is covered by
+ /// `swift-packages.yml`.
+ ///
+@@ -96,13 +96,21 @@
+         body.append(0)
+         u8(&body, 4); u16(&body, 255); u32(&body, fitTime(startTs))
+ 
+-        // record (global 20): timestamp + position.
+-        defn(&body, local: 1, global: 20, fields: [(253, 4, 0x86), (0, 4, 0x85), (1, 4, 0x85)])
+-        for i in route.indices {
+-            body.append(1)
+-            u32(&body, fitTime(times[i]))
+-            s32(&body, semicircles(route[i].lat))
+-            s32(&body, semicircles(route[i].lon))
++        if route.isEmpty {
++            // A workout without GPS still has real start/end times. Do not invent track coordinates.
++            defn(&body, local: 1, global: 20, fields: [(253, 4, 0x86)])
++            for time in [startTs, endTs] {
++                body.append(1)
++                u32(&body, fitTime(time))
++            }
++        } else {
++            defn(&body, local: 1, global: 20, fields: [(253, 4, 0x86), (0, 4, 0x85), (1, 4, 0x85)])
++            for i in route.indices {
++                body.append(1)
++                u32(&body, fitTime(times[i]))
++                s32(&body, semicircles(route[i].lat))
++                s32(&body, semicircles(route[i].lon))
++            }
+         }
+ 
+         let elapsedMs = UInt32(max(0, endTs - startTs)) &* 1000
+@@ -110,10 +118,13 @@
+ 
+         // lap (global 19): external tools expect at least one; our decoder folds it under session.
+         // Distance uses the FIT 0xFFFFFFFF "invalid" value when absent — the decoder special-cases it.
+-        defn(&body, local: 2, global: 19, fields: [(253, 4, 0x86), (2, 4, 0x86), (7, 4, 0x86), (9, 4, 0x86)])
++        var lapFields = [(253, 4, 0x86), (2, 4, 0x86), (7, 4, 0x86), (9, 4, 0x86)]
++        if route.isEmpty { lapFields.append((8, 4, 0x86)) }
++        defn(&body, local: 2, global: 19, fields: lapFields)
+         body.append(2)
+         u32(&body, fitTime(endTs)); u32(&body, fitTime(startTs)); u32(&body, elapsedMs)
+         u32(&body, distCenti ?? 0xFFFF_FFFF)
++        if route.isEmpty { u32(&body, elapsedMs) }
+ 
+         // session (global 18): only the fields we actually have. An absent HR must be truly absent — the
+         // importer's validHr accepts 1..300 and would misread a 0xFF sentinel as a real HR of 255.
+@@ -122,6 +133,7 @@
+         sf.append((253, 4, 0x86)); u32(&sd, fitTime(endTs))
+         sf.append((2, 4, 0x86)); u32(&sd, fitTime(startTs))
+         sf.append((7, 4, 0x86)); u32(&sd, elapsedMs)
++        if route.isEmpty { sf.append((8, 4, 0x86)); u32(&sd, elapsedMs) }
+         sf.append((5, 1, 0x00)); u8(&sd, fitSport(canon))
+         if let distCenti { sf.append((9, 4, 0x86)); u32(&sd, distCenti) }
+         if let energyKcal { sf.append((11, 2, 0x84)); u16(&sd, UInt16(min(max(0, energyKcal.rounded()), 65534))) }
+--- a/Packages/StrandImport/Tests/StrandImportTests/RouteExporterTests.swift
++++ b/Packages/StrandImport/Tests/StrandImportTests/RouteExporterTests.swift
+@@ -61,6 +61,20 @@
+         XCTAssertEqual(RouteExporter.fitCrc(Array(bytes[0..<(bytes.count - 2)])), crc)
+     }
+ 
++    func testWorkoutFitWithoutGPSRetainsWorkoutSummary() throws {
++        let data = RouteExporter.buildFit(route: [], startTs: startTs, endTs: endTs, sport: "treadmill",
++                                          distanceM: 3200, energyKcal: 210, avgHr: 142, maxHr: 171)
++        let workout = try XCTUnwrap(ActivityFileImporter.parse(data: data, filename: "workout.fit").activity)
++        XCTAssertTrue(workout.route.isEmpty)
++        XCTAssertEqual(Int(workout.start.timeIntervalSince1970), startTs)
++        XCTAssertEqual(Int(workout.end.timeIntervalSince1970), endTs)
++        XCTAssertEqual(workout.distanceM, 3200)
++        XCTAssertEqual(workout.energyKcal, 210)
++        XCTAssertEqual(workout.avgHr, 142)
++        XCTAssertEqual(workout.maxHr, 171)
++        XCTAssertEqual(workout.sport, "Running")
++    }
++
+     func testFitSemicircleHalfTiesRoundAwayFromZeroOnBothPlatforms() {
+         // One-point FIT layout: record data starts at byte 50, then local header (1), timestamp (4),
+         // and signed little-endian latitude (4). Exercise exact negative half-ties plus positive controls.
+--- a/Strand/Screens/HealthView.swift
++++ b/Strand/Screens/HealthView.swift
+@@ -48,6 +48,26 @@
+         }
+     }
+ }
++
++#if os(iOS)
++struct LongevityView: View {
++    @EnvironmentObject private var repo: Repository
++
++    var body: some View {
++        ScreenScaffold(title: "Longevity",
++                       subtitle: "Weekly trends in fitness and everyday habits.",
++                       onRefresh: { await repo.refresh() },
++                       lazy: true,
++                       topBackground: liquidScaffoldSky()) {
++            FitnessAgeSection()
++            VitalitySection()
++            Text("These on-device estimates are for wellness, not medical use. Trends over time are more useful than any single result.")
++                .font(StrandFont.footnote)
++                .foregroundStyle(StrandPalette.textSecondary)
++        }
++    }
++}
++#endif
+ 
+ // MARK: - Content stacks
+ 
+--- a/Strand/Screens/WorkoutDetailView.swift
++++ b/Strand/Screens/WorkoutDetailView.swift
+@@ -4,6 +4,28 @@
+ import StrandImport
+ import WhoopStore
+ import Foundation
++#if os(iOS)
++import UniformTypeIdentifiers
++
++private struct WorkoutFITDocument: FileDocument {
++    static var fileType: UTType { UTType(importedAs: "com.garmin.fit", conformingTo: .data) }
++    static var readableContentTypes: [UTType] { [fileType] }
++    let data: Data
++
++    init(data: Data) { self.data = data }
++
++    init(configuration: ReadConfiguration) throws {
++        guard let data = configuration.file.regularFileContents else {
++            throw CocoaError(.fileReadCorruptFile)
++        }
++        self.data = data
++    }
++
++    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
++        FileWrapper(regularFileWithContents: data)
++    }
++}
++#endif
+ #if canImport(MapKit)
+ import MapKit
+ #endif
+@@ -63,6 +85,11 @@
+ 
+     /// Drives the GPX/FIT export chooser for the recorded route.
+     @State private var showRouteExport = false
++    #if os(iOS)
++    @State private var showStravaExport = false
++    @State private var stravaExport: WorkoutFITDocument?
++    @State private var showStravaExportError = false
++    #endif
+ 
+     /// Steps over the session window for an on-foot sport (#398): the count plus whether it came from the
+     /// strap's own counter (MG/5.0) or the phone pedometer (fallback for WHOOP 4.0 / not-yet-synced / CSV
+@@ -86,6 +113,9 @@
+             headerCard
+             statStrip
+             routeCard
++            #if os(iOS)
++            stravaCard
++            #endif
+             hrCurveCard
+             zonesCard
+             heartRateRecoveryCard
+@@ -279,6 +309,56 @@
+ 
+     // MARK: - GPS route (#524)
+ 
++    #if os(iOS)
++    private var stravaCard: some View {
++        VStack(alignment: .leading, spacing: NoopMetrics.gap) {
++            SectionHeader("Strava", overline: "Manual upload")
++            NoopCard {
++                VStack(alignment: .leading, spacing: NoopMetrics.gap) {
++                    Text("Save a FIT workout to Files, then select it in Strava’s web uploader. Uploading requires internet and a Strava account. NOOP does not upload anything automatically.")
++                        .font(StrandFont.footnote)
++                        .foregroundStyle(StrandPalette.textSecondary)
++                    Button {
++                        saveForStrava()
++                    } label: {
++                        Label("Save FIT without location", systemImage: "square.and.arrow.up")
++                    }
++                    .buttonStyle(NoopButtonStyle(.secondary, fullWidth: true))
++                    .disabled(row.endTs <= row.startTs)
++                    if let uploader = URL(string: "https://www.strava.com/upload/select") {
++                        Link(destination: uploader) {
++                            Label("Open Strava uploader", systemImage: "arrow.up.right")
++                        }
++                        .buttonStyle(NoopButtonStyle(.secondary, fullWidth: true))
++                    }
++                    if route.count >= 2 {
++                        Text("To include the GPS track, use Export route above instead.")
++                            .font(StrandFont.footnote)
++                            .foregroundStyle(StrandPalette.textSecondary)
++                    }
++                }
++            }
++        }
++        .fileExporter(isPresented: $showStravaExport, document: stravaExport,
++                      contentType: WorkoutFITDocument.fileType, defaultFilename: "noop-workout.fit") { result in
++            stravaExport = nil
++            if case .failure = result { showStravaExportError = true }
++        }
++        .alert("Could not save workout", isPresented: $showStravaExportError) {
++            Button("OK", role: .cancel) {}
++        } message: {
++            Text("Try saving the FIT file again to a different location in Files.")
++        }
++    }
++
++    private func saveForStrava() {
++        stravaExport = WorkoutFITDocument(data: RouteExporter.buildFit(
++            route: [], startTs: row.startTs, endTs: row.endTs, sport: row.sport,
++            distanceM: row.distanceM, energyKcal: row.energyKcal, avgHr: row.avgHr, maxHr: row.maxHr))
++        showStravaExport = true
++    }
++    #endif
++
+     /// The captured-route card: a MapKit map of the polyline with start/end markers, plus distance and
+     /// pace read off the route. Shown ONLY when ≥2 points were captured — honest "no map" otherwise (a
+     /// Mac with no GPS, denied permission, or a non-distance sport never produce a route).
+@@ -316,7 +396,7 @@
+                 .buttonStyle(NoopButtonStyle(.secondary, fullWidth: true))
+                 .confirmationDialog("Export route", isPresented: $showRouteExport, titleVisibility: .visible) {
+                     Button("GPX — Strava, Garmin, most apps") { exportRoute(.gpx) }
+-                    Button("FIT — Garmin Connect") { exportRoute(.fit) }
++                    Button("FIT — Strava and Garmin Connect") { exportRoute(.fit) }
+                     Button("Cancel", role: .cancel) {}
+                 } message: {
+                     Text("Save this route as a standard file you can import into Strava, Garmin Connect, and other apps.")
+--- a/StrandiOS/App/RootTabView.swift
++++ b/StrandiOS/App/RootTabView.swift
+@@ -463,6 +463,30 @@
+             ScreenScaffold(title: "More", subtitle: "Everything else, one tap away",
+                            onRefresh: { await repo.refresh() },
+                            topBackground: liquidScaffoldSky()) {
++                NavigationLink(value: MoreDestination.longevity) {
++                    NoopCard(tint: StrandPalette.metricAmber) {
++                        HStack(alignment: .top, spacing: NoopMetrics.gap) {
++                            Image(systemName: "chart.line.uptrend.xyaxis")
++                                .font(StrandFont.title2)
++                                .foregroundStyle(StrandPalette.metricAmber)
++                                .accessibilityHidden(true)
++                            VStack(alignment: .leading, spacing: 4) {
++                                Text("Your long view").strandOverline()
++                                Text("Longevity").font(StrandFont.title2)
++                                Text("Fitness Age and Vitality, calculated on your iPhone.")
++                                    .font(StrandFont.footnote)
++                                    .foregroundStyle(StrandPalette.textSecondary)
++                            }
++                            .frame(maxWidth: .infinity, alignment: .leading)
++                            Image(systemName: "chevron.right")
++                                .font(StrandFont.footnote)
++                                .foregroundStyle(StrandPalette.textTertiary)
++                                .accessibilityHidden(true)
++                        }
++                        .foregroundStyle(StrandPalette.textPrimary)
++                    }
++                }
++                .buttonStyle(.plain)
+                 moreSection("Insights") {
+                     MoreRow("What Moves You", "wand.and.sparkles", .insightsHub)
+                     MoreRow("Intelligence", "brain.head.profile", .intelligence)
+@@ -597,13 +621,14 @@
+ /// per-screen chrome the old inline links applied lives at the single `navigationDestination(for:)`
+ /// registration in `moreTab`.
+ private enum MoreDestination: Hashable {
+-    case insightsHub, intelligence, coach, insights, explore, compare
++    case longevity, insightsHub, intelligence, coach, insights, explore, compare
+     case live, workouts, liftLog, health, labBook, stress, breathe, intervals, rhythm
+     case fusedRecord, appleHealth, miBand, dataSources, backupSync, shortcutsExport, noopLimitations
+     case alarms, automations, testCentre, siriShortcuts, powerSaving, settings
+ 
+     @ViewBuilder var destination: some View {
+         switch self {
++        case .longevity:       LongevityView()
+         case .insightsHub:     InsightsHubView()
+         case .intelligence:    IntelligenceView()
+         case .coach:           CoachView()
+--- a/StrandiOS/App/StrandiOSApp.swift
++++ b/StrandiOS/App/StrandiOSApp.swift
+@@ -585,6 +585,7 @@
+         case "stress":   return AnyView(StressView())
+         case "workouts": return AnyView(WorkoutsView())
+         case "health":   return AnyView(HealthView())
++        case "longevity": return AnyView(LongevityView())
+         case "insights": return AnyView(InsightsView())
+         case "explore":  return AnyView(MetricExplorerView())
+         case "compare":  return AnyView(CompareView())
+--- a/project.yml
++++ b/project.yml
+@@ -247,6 +247,14 @@
+         # hard-coded in Swift; stays in sync with the application-groups entitlement (both $(APP_GROUP_ID)).
+         AppGroupIdentifier: "$(APP_GROUP_ID)"
+         LSApplicationCategoryType: public.app-category.healthcare-fitness
++        UTImportedTypeDeclarations:
++          - UTTypeIdentifier: com.garmin.fit
++            UTTypeDescription: FIT Workout
++            UTTypeConformsTo:
++              - public.data
++            UTTypeTagSpecification:
++              public.filename-extension:
++                - fit
+         UILaunchScreen: {}
+         # Alternate app icons (v3 "Titanium & Gold"). The primary icon stays the asset-catalog
+         # AppIcon (machined titanium); the alternate "AppIcon-Navy" (blued titanium) is declared

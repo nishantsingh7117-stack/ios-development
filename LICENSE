@@ -1,24 +1,15 @@
-MIT License
+Copyright (c) 2026 the repository owner. All rights reserved.
 
-Copyright (c) 2026 Apple App Development contributors
+This is a personal, private repository. No licence is granted to copy, modify,
+distribute or use the original tooling, agent instructions, skills or
+documentation in this repository without the owner's written permission.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+This notice covers only original material in this repository. Upstream projects
+referenced by the recipes keep their own licences and notices, including:
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-Scope: original repository tools, agent instructions and skills only.
-Upstream application changes and dependencies retain their respective licenses.
+- NOOP (https://github.com/ryanbr/noop): PolyForm Noncommercial 1.0.0
+- Stratix (https://github.com/nafields/stratix): GPL-3.0; see
+  recipes/cloudplay/LICENSE
+- tvOS Browser (https://github.com/jvanakker/tvOSBrowser): no explicit licence
+- SideStore (https://github.com/SideStore/SideStore): AGPL-3.0, not
+  redistributed here

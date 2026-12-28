@@ -6,15 +6,17 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+import zipfile
 from unittest.mock import patch
 import plistlib
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
 from check_privacy import findings
-from package_app import build_command
+import capture_sources
+from package_app import build_command, package_sideload_ipa
 import package_app
-from prepare_sources import ROOT, recipe_fingerprint, verified_files
+from prepare_sources import ROOT, UPSTREAMS, recipe_fingerprint, verified_files
 from source_privacy import sanitize_text
 
 
@@ -54,9 +56,24 @@ class SourcePrivacyTests(unittest.TestCase):
 
 class RecipeIntegrityTests(unittest.TestCase):
     def test_current_recipes_have_complete_valid_checksums(self):
-        for app in ("cloudplay", "tvos-browser"):
+        for app in UPSTREAMS:
             with self.subTest(app=app):
                 self.assertTrue(verified_files(ROOT / "recipes" / app))
+
+    def test_capture_keeps_source_changes_under_ignored_checkout(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            recipe = root / "recipes" / "noop"
+            recipe.mkdir(parents=True)
+            (recipe / "source.json").write_text('{"revision": "pinned"}')
+            checkout = root / ".build" / "sources" / "noop"
+            checkout.mkdir(parents=True)
+            (checkout / "project.yml").write_text("name: Updated\n")
+            with patch.object(capture_sources, "ROOT", root), patch.object(
+                capture_sources, "git", side_effect=[b"pinned\n", b"project.yml\n", b"", b"name: Original\n"]
+            ):
+                capture_sources.capture("noop", checkout, ())
+            self.assertIn("+name: Updated", (recipe / "changes.patch").read_text())
 
     def test_modified_overlay_fails_verification(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -124,6 +141,45 @@ class BuildCommandTests(unittest.TestCase):
     def test_install_is_not_permitted_for_unsigned_simulator(self):
         with self.assertRaisesRegex(ValueError, "only supported"):
             build_command("cloudplay", {}, self.options(install_to="local-device"))
+
+    def test_noop_targets_iphone_and_keeps_distinct_child_bundle_ids(self):
+        config = json.loads((ROOT / "recipes" / "noop" / "source.json").read_text())
+        self.assertIn("generic/platform=iOS Simulator", build_command("noop", config, self.options()))
+        command = build_command("noop", config, self.options(
+            kind="device", team="ABCDE12345", bundle_id="com.example-user.noop"
+        ))
+        self.assertIn("generic/platform=iOS", command)
+        self.assertIn("BUNDLE_ID_PREFIX=com.example-user", command)
+        self.assertFalse(any(value.startswith("PRODUCT_BUNDLE_IDENTIFIER=") for value in command))
+
+    def test_sideload_ipa_is_unsigned_release_and_ios_only(self):
+        config = json.loads((ROOT / "recipes" / "noop" / "source.json").read_text())
+        command = build_command("noop", config, self.options(kind="ipa"))
+        self.assertIn("CODE_SIGNING_ALLOWED=NO", command)
+        self.assertIn("Release", command)
+        self.assertIn("generic/platform=iOS", command)
+        self.assertFalse(any(value.startswith("DEVELOPMENT_TEAM=") for value in command))
+        with self.assertRaisesRegex(ValueError, "only supported for iOS"):
+            build_command("cloudplay", {"platform": "tvOS"}, self.options(kind="ipa"))
+
+    def test_sideload_ipa_strips_watch_app_and_runs_preparation(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / "source"
+            (source / "Tools").mkdir(parents=True)
+            script = source / "Tools" / "prepare-ios-sideload-app.sh"
+            script.write_text('#!/bin/sh\ntouch "$1/prepared"\n')
+            script.chmod(0o755)
+            application = root / "Example.app"
+            (application / "Watch" / "Companion.app").mkdir(parents=True)
+            (application / "Info.plist").write_bytes(plistlib.dumps({"CFBundleName": "Example"}))
+            with patch("package_app.ROOT", root):
+                ipa = package_sideload_ipa(source, application, root / "out" / "Example.ipa")
+            with zipfile.ZipFile(ipa) as archive:
+                names = archive.namelist()
+            self.assertIn("Payload/Example.app/prepared", names)
+            self.assertFalse(any("/Watch/" in name for name in names))
+            self.assertTrue((application / "Watch").is_dir())
 
     def test_packaging_selects_the_app_when_test_runners_also_exist(self):
         with tempfile.TemporaryDirectory() as temporary:

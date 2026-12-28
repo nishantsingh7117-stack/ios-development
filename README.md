@@ -1,8 +1,7 @@
 # iOS Development
 
 Privacy-first Apple app development recipes and a prompted Copilot packaging
-agent. The two current recipes target **Apple TV (tvOS)**; the agent also guides
-new iOS project intake once a compatible source project and license are supplied.
+agent. The recipes target **Apple TV (tvOS)** and **iPhone (iOS)**.
 
 ## Included work
 
@@ -16,6 +15,13 @@ new iOS project intake once a compatible source project and license are supplied
   navigation/install fixes. These are best-effort protections, not a guarantee
   of zero advertisements or playback on every website. Repository bookmark
   defaults are neutral examples, not a copy of personal browsing preferences.
+- **NOOP for iPhone** ([guide](apps/noop/README.md)): offline WHOOP 4.0/5.0
+  companion with two-way Apple Health integration and opt-in, per-workout FIT
+  export for Strava. Retains upstream recovery, strain, sleep and HRV, with a
+  dedicated Longevity dashboard for Fitness Age and Vitality.
+- **SideStore for iPhone** ([guide](apps/sidestore/README.md)): setup and
+  troubleshooting notes for refreshing NOOP on the phone. SideStore itself is
+  installed with iloader and is not stored here.
 - **Apple App Packager:** reusable intake prompts and four repository-local
   skills covering packaging, tvOS/controller UI, authentication and private
   publishing.
@@ -51,10 +57,14 @@ python3 tools/package_app.py
 # Or provide noninteractive choices:
 python3 tools/package_app.py --app cloudplay --kind simulator
 python3 tools/package_app.py --app tvos-browser --kind simulator
+# Install XcodeGen locally first (NOOP needs it to generate the project).
+python3 tools/package_app.py --app noop --kind simulator
 ```
 
 For a signed development `.app` or local `.xcarchive`, use `--kind device` or
-`--kind archive`. The terminal prompts for a local development team and unique
+`--kind archive`. For iOS recipes, `--kind ipa` writes an unsigned
+`artifacts/<app>/<App>-<version>-SideStore.ipa` for SideStore/AltStore to sign.
+For signed kinds, the terminal prompts for a local development team and unique
 bundle ID; alternatively use `APPLE_DEVELOPMENT_TEAM` and `APP_BUNDLE_ID` in the
 local process. Do not commit these inputs. Provisioning updates require the
 explicit `--allow-provisioning-updates` flag. Installation requires an explicit
@@ -64,6 +74,17 @@ Builds go to ignored `.build/derived/`; archives go to ignored `artifacts/`.
 The tool reads the actual built bundle metadata, verifies signed outputs and,
 when requested, installs in place and queries the installed bundle version.
 An archive is not an exported IPA or an App Store submission.
+
+### iPhone apps
+
+Each iPhone app has its own guide covering features, rebuilding, installation
+and troubleshooting:
+
+- [NOOP](apps/noop/README.md): offline WHOOP companion with Apple Health,
+  Longevity and Strava FIT export. Build an unsigned SideStore IPA with
+  `python3 tools/package_app.py --app noop --kind ipa`.
+- [SideStore](apps/sidestore/README.md): one-time Mac setup with iloader, then
+  refresh NOOP every 7 days from the iPhone over Wi-Fi with a local VPN.
 
 ## Validation
 
@@ -106,5 +127,9 @@ sync or unattended packaging has been enabled.
   here, not a relicensed full copy. Resolve redistribution permission before
   sharing complete source or binaries. It uses private tvOS APIs; no App Store
   or TestFlight distribution is provided or represented as supported.
-- Original repository tooling, agent instructions and skills are under the MIT
-  license in `LICENSE`. That grant does not cover upstream code or dependencies.
+- [NOOP upstream](https://github.com/ryanbr/noop) is PolyForm Noncommercial 1.0.0.
+  Keep its `LICENSE`, `NOTICE`, `ATTRIBUTION.md`, and required notice
+  `Copyright 2026 NoopApp`. This recipe is for personal, noncommercial use.
+- This is a personal repository. Original tooling, agent instructions, skills
+  and guides are all rights reserved (see `LICENSE`). That notice does not
+  cover upstream code or dependencies, which keep their own licences.

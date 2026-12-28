@@ -4,7 +4,8 @@ import re
 
 
 def sanitize_text(text: str, app: str, private_brands: tuple[str, ...] = ()) -> str:
-    bundle_id = {"cloudplay": "org.example.cloudplay", "tvos-browser": "org.example.tvbrowser"}[app]
+    bundle_id = {"cloudplay": "org.example.cloudplay", "tvos-browser": "org.example.tvbrowser",
+                 "noop": "org.example.noop"}[app]
     text = re.sub(r"(?m)(\b(?:DEVELOPMENT_TEAM|DevelopmentTeam)\s*=\s*)[^;\n]*;", r'\1"";', text)
 
     def replace_bundle(match: re.Match[str]) -> str:

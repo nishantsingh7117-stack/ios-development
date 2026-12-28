@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 UPSTREAMS = {
     "cloudplay": "https://github.com/nafields/stratix.git",
     "tvos-browser": "https://github.com/jvanakker/tvOSBrowser.git",
+    "noop": "https://github.com/ryanbr/noop.git",
 }
 
 
@@ -61,7 +62,11 @@ def prepare(app: str) -> Path:
     run("git", "remote", "add", "origin", config["repository"], cwd=destination)
     run("git", "fetch", "--depth", "1", "origin", config["revision"], cwd=destination)
     run("git", "checkout", "--detach", "--quiet", "FETCH_HEAD", cwd=destination)
-    for name in subprocess.check_output(["git", "ls-files", "-z"], cwd=destination).decode().split("\0"):
+    # NOOP uses a checked-in, parameterized project spec rather than machine-specific project settings.
+    tracked = [] if app == "noop" else subprocess.check_output(
+        ["git", "ls-files", "-z"], cwd=destination
+    ).decode().split("\0")
+    for name in tracked:
         if not name:
             continue
         path = destination / name

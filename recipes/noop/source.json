@@ -1,0 +1,10 @@
+{
+  "repository": "https://github.com/ryanbr/noop.git",
+  "revision": "2a1de7609843b095505274ad6fc811757210be80",
+  "license": "PolyForm Noncommercial 1.0.0; retain the upstream LICENSE, NOTICE and ATTRIBUTION.md",
+  "platform": "iOS",
+  "generator": "xcodegen",
+  "project": "Strand.xcodeproj",
+  "scheme": "NOOPiOS",
+  "app_bundle": "NOOP.app"
+}

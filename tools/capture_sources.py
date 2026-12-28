@@ -11,6 +11,7 @@ import subprocess
 import tempfile
 
 from source_privacy import sanitize_text
+from prepare_sources import UPSTREAMS
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -35,23 +36,29 @@ def capture(app: str, source: Path, brands: tuple[str, ...], replace_reviewed: b
         shutil.copytree(recipe, backup)
     changed = git(source, "diff", "--name-only", "HEAD").decode().splitlines()
     added = git(source, "ls-files", "--others", "--exclude-standard").decode().splitlines()
-    prefixes = ("Apps/Stratix/", "Packages/") if app == "cloudplay" else ("_Project/",)
+    prefixes = {
+        "cloudplay": ("Apps/Stratix/", "Packages/"),
+        "tvos-browser": ("_Project/",),
+        "noop": ("Strand/", "StrandiOS/", "Packages/"),
+    }[app]
     patch: list[str] = []
     inventory: dict[str, str] = {}
     for name in sorted(set(changed + added)):
-        if not name.startswith(prefixes):
+        if not name.startswith(prefixes) and not (app == "noop" and name == "project.yml"):
             continue
         path = source / name
         if not path.is_file() or path.is_symlink():
             raise ValueError(f"Unsupported source deletion or symlink: {name}")
-        if any(part in {"xcuserdata", ".build", "DerivedData"} for part in path.parts):
+        if any(part in {"xcuserdata", ".build", "DerivedData"} for part in Path(name).parts):
             continue
         data = path.read_bytes()
         try:
             current = sanitize_text(data.decode("utf-8"), app, brands)
-            original = None if name in added else sanitize_text(
-                git(source, "show", f"HEAD:{name}").decode("utf-8"), app
-            )
+            original = None
+            if name not in added:
+                original = git(source, "show", f"HEAD:{name}").decode("utf-8")
+                if app != "noop":
+                    original = sanitize_text(original, app)
         except UnicodeDecodeError:
             current = None
             original = None
@@ -76,7 +83,7 @@ def capture(app: str, source: Path, brands: tuple[str, ...], replace_reviewed: b
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("app", choices=["cloudplay", "tvos-browser"])
+    parser.add_argument("app", choices=UPSTREAMS)
     parser.add_argument("source", type=Path)
     parser.add_argument("--private-brand", action="append", default=[])
     parser.add_argument("--replace-reviewed", action="store_true", help="Back up and replace an existing reviewed recipe")
